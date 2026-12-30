@@ -1,0 +1,45 @@
+@using ShopEase.Client.Services
+@inject CartStateService CartState
+@implements IDisposable
+
+<header class="site-header">
+    <a class="brand" href="">ShopEase</a>
+    <nav aria-label="Primary">
+        <NavLink href="" Match="NavLinkMatch.All">Home</NavLink>
+        <NavLink href="products">Products</NavLink>
+        <NavLink href="cart">
+            Shopping Cart
+            @if (CartState.ItemCount > 0)
+            {
+                <span class="cart-count">@CartState.ItemCount</span>
+            }
+        </NavLink>
+        <span class="nav-future" title="Registration and login arrive in a later activity">Login</span>
+        <span class="nav-future" title="Registration and login arrive in a later activity">Register</span>
+    </nav>
+</header>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        CartState.Changed += HandleCartChanged;
+        try
+        {
+            await CartState.RefreshAsync();
+        }
+        catch (Exception)
+        {
+            // Navigation still works if the cart API is unavailable.
+        }
+    }
+
+    private void HandleCartChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        CartState.Changed -= HandleCartChanged;
+    }
+}

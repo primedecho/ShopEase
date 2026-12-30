@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" role="img" aria-label="Electronics">
+  <rect width="320" height="160" fill="#d9e8f5"/>
+  <rect x="96" y="36" width="128" height="78" rx="8" fill="#243b53"/>
+  <rect x="108" y="48" width="104" height="54" fill="#9fb3c8"/>
+  <rect x="140" y="118" width="40" height="8" rx="2" fill="#243b53"/>
+</svg>

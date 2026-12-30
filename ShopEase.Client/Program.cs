@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using ShopEase.Client;
+using ShopEase.Client.Services;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -12,5 +13,9 @@ Uri apiBaseAddress = string.IsNullOrWhiteSpace(configuredApiBaseUrl)
     : new Uri(configuredApiBaseUrl);
 
 builder.Services.AddScoped(_ => new HttpClient { BaseAddress = apiBaseAddress });
+builder.Services.AddScoped<CartKeyService>();
+builder.Services.AddScoped<ProductApiService>();
+builder.Services.AddScoped<CartApiService>();
+builder.Services.AddScoped<CartStateService>();
 
 await builder.Build().RunAsync();

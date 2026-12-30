@@ -1,6 +1,6 @@
 # ShopEase
 
-ShopEase is a full-stack storefront application. Activity 1 adds catalogue products, cart business logic, MySQL persistence, and development-only cart APIs. Checkout and authentication will be added in later stages.
+ShopEase is a full-stack storefront application. Activity 1 adds catalogue products, cart business logic, MySQL persistence, and development-only cart APIs. Activity 2 adds the Blazor catalogue, product cards, shopping cart pages, and navigation. Checkout and authentication will be added in later stages.
 
 Public repository: [https://github.com/primedecho/ShopEase](https://github.com/primedecho/ShopEase)
 
@@ -28,7 +28,7 @@ ShopEase/
 - `ShopEase.Core` references `ShopEase.Shared`.
 - `ShopEase.Api` references `ShopEase.Core` and `ShopEase.Shared`.
 - `ShopEase.Client` references `ShopEase.Shared`.
-- `ShopEase.Tests` references `ShopEase.Api`, `ShopEase.Core`, and `ShopEase.Shared`.
+- `ShopEase.Tests` references `ShopEase.Api`, `ShopEase.Client`, `ShopEase.Core`, and `ShopEase.Shared`.
 - `ShopEase.Api` also references `ShopEase.Client` so the backend can host the Blazor files from the same origin later.
 
 ## Technologies
@@ -41,7 +41,7 @@ ShopEase/
 | API docs | OpenAPI and Swagger UI |
 | Persistence | Entity Framework Core 11 with `Microting.EntityFrameworkCore.MySql` 11.0.1 |
 | Database | MySQL 8.4, database name `Shop` |
-| Tests | NUnit |
+| Tests | NUnit and bUnit |
 | Local secrets | Environment variables and .NET user secrets |
 
 Pomelo's MySQL provider currently stops at EF Core 9, and Oracle's `MySql.EntityFrameworkCore` 11 package is still a preview. Microting's provider is the EF Core 11-compatible MySQL package used here.
@@ -138,10 +138,16 @@ Useful local endpoints:
 - Cart: [https://localhost:7201/api/cart](https://localhost:7201/api/cart)
 - Swagger UI: [https://localhost:7201/swagger](https://localhost:7201/swagger)
 
+## Activity 2
+
+Activity 2 adds the Blazor storefront: `ProductCard`, the product catalogue, the shopping cart page, typed API services, and navigation. See [docs/activity-2.md](docs/activity-2.md).
+
+Open the standalone client at [https://localhost:7202](https://localhost:7202) or the hosted client at [https://localhost:7201](https://localhost:7201). Start the API first so the catalogue and cart can load.
+
 ## Planned development activities
 
-1. Domain models, shared contracts, and MySQL persistence
-2. REST API endpoints and backend business logic
+1. Domain models, shared contracts, MySQL persistence, and cart APIs
+2. Blazor product components, catalogue, cart events, and navigation
 3. Blazor storefront and API integration
 4. Authentication, authorization, and same-origin hosting
 5. Automated tests, verification, and submission

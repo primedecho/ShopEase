@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="bunit" Version="2.16.3" />
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
@@ -22,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ShopEase.Api\ShopEase.Api.csproj" />
+    <ProjectReference Include="..\ShopEase.Client\ShopEase.Client.csproj" />
     <ProjectReference Include="..\ShopEase.Core\ShopEase.Core.csproj" />
     <ProjectReference Include="..\ShopEase.Shared\ShopEase.Shared.csproj" />
   </ItemGroup>

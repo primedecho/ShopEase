@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" role="img" aria-label="Sports">
+  <rect width="320" height="160" fill="#e0f2fe"/>
+  <circle cx="160" cy="80" r="42" fill="#0369a1"/>
+  <path d="M160 38 A42 42 0 0 1 202 80" fill="none" stroke="#e0f2fe" stroke-width="6"/>
+  <path d="M118 80 A42 42 0 0 1 160 122" fill="none" stroke="#e0f2fe" stroke-width="6"/>
+</svg>

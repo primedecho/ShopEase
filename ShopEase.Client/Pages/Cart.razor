@@ -1,0 +1,89 @@
+@page "/cart"
+@using ShopEase.Client.Services
+@using ShopEase.Shared.Contracts
+@inject CartStateService CartState
+@implements IDisposable
+
+<PageTitle>Shopping Cart</PageTitle>
+
+<h1>Shopping Cart</h1>
+
+@if (_loading)
+{
+    <p class="status-message" role="status">Loading cart...</p>
+}
+else if ((!string.IsNullOrWhiteSpace(_errorMessage) || !string.IsNullOrWhiteSpace(CartState.ErrorMessage)) && CartState.Items.Count == 0)
+{
+    <p class="status-message status-error" role="alert">@(_errorMessage ?? CartState.ErrorMessage)</p>
+}
+else if (CartState.Items.Count == 0)
+{
+    <p class="status-message">Your cart is empty. Add products from the catalogue to get started.</p>
+}
+else
+{
+    @if (!string.IsNullOrWhiteSpace(CartState.ErrorMessage))
+    {
+        <p class="status-message status-error" role="alert">@CartState.ErrorMessage</p>
+    }
+
+    <ul class="cart-list">
+        @foreach (CartItemDto item in CartState.Items)
+        {
+            <li class="cart-item">
+                <div>
+                    <h2>@item.Name</h2>
+                    <p>@item.Category</p>
+                    <p>Price: $@item.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
+                    <p>Quantity: @item.Quantity</p>
+                    <p>Line total: $@item.LineTotal.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
+                </div>
+                <button type="button" class="btn-secondary" disabled="@CartState.IsBusy" @onclick="() => RemoveAsync(item.ProductID)">
+                    Remove
+                </button>
+            </li>
+        }
+    </ul>
+
+    <p class="cart-total">Total: $@CartState.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        CartState.Changed += HandleCartChanged;
+
+        try
+        {
+            await CartState.RefreshAsync();
+            _errorMessage = CartState.ErrorMessage;
+        }
+        catch (Exception)
+        {
+            _errorMessage = "The cart could not be loaded from the API.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task RemoveAsync(int productId)
+    {
+        await CartState.RemoveProductAsync(productId);
+    }
+
+    private void HandleCartChanged()
+    {
+        _errorMessage = CartState.ErrorMessage;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        CartState.Changed -= HandleCartChanged;
+    }
+}

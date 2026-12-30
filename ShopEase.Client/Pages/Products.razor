@@ -1,0 +1,88 @@
+@page "/products"
+@using ShopEase.Client.Models
+@using ShopEase.Client.Services
+@inject ProductApiService ProductApi
+@inject CartStateService CartState
+@implements IDisposable
+
+<PageTitle>Products</PageTitle>
+
+<h1>Products</h1>
+<p>Browse the ShopEase catalogue and add items to your development cart.</p>
+
+@if (_loading)
+{
+    <p class="status-message" role="status">Loading products...</p>
+}
+else if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <p class="status-message status-error" role="alert">@_errorMessage</p>
+}
+else if (_products.Count == 0)
+{
+    <p class="status-message">No products are available in the catalogue.</p>
+}
+else
+{
+    @if (!string.IsNullOrWhiteSpace(CartState.ErrorMessage))
+    {
+        <p class="status-message status-error" role="alert">@CartState.ErrorMessage</p>
+    }
+
+    <div class="product-grid">
+        @foreach (Product product in _products)
+        {
+            <ProductCard Product="product" Disabled="CartState.IsBusy" OnAddToCart="AddToCartAsync" />
+        }
+    </div>
+}
+
+@code {
+    private readonly List<Product> _products = [];
+    private bool _loading = true;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        CartState.Changed += HandleCartChanged;
+        await LoadProductsAsync();
+        await InvokeAsync(StateHasChanged);
+        await CartState.RefreshAsync();
+    }
+
+    private async Task LoadProductsAsync()
+    {
+        _loading = true;
+        _errorMessage = null;
+
+        try
+        {
+            IReadOnlyList<Product> products = await ProductApi.GetProductsAsync();
+            _products.Clear();
+            _products.AddRange(products);
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Products could not be loaded from the API. Confirm ShopEase.Api is running.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task AddToCartAsync(Product product)
+    {
+        await CartState.AddProductAsync(product);
+    }
+
+    private void HandleCartChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        CartState.Changed -= HandleCartChanged;
+    }
+}

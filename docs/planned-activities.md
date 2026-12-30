@@ -5,11 +5,11 @@ ShopEase is being built in stages. Each later activity will be committed and pus
 1. **E-commerce business logic** — complete  
    Product and cart domain classes, catalogue and cart persistence in `Shop`, development-only cart APIs, and NUnit coverage. See [activity-1.md](activity-1.md).
 
-2. **REST API endpoints and backend business logic**  
-   Continue API work for remaining store operations, with validation and a clear dependency on `ShopEase.Core`.
+2. **Blazor frontend components** — complete  
+   Product cards, catalogue and cart pages, typed API services, navigation, and event-driven cart updates. See [activity-2.md](activity-2.md).
 
 3. **Blazor storefront and API integration**  
-   Build the standalone Blazor WebAssembly pages and components that call the API for browsing products and managing a shopping flow.
+   Continue the storefront flow, including remaining shopping and checkout screens that call the API.
 
 4. **Authentication, authorization, and same-origin hosting**  
    Add account sign-in and protected operations, then serve the Blazor client from `ShopEase.Api` so the browser can use same-origin authentication.
