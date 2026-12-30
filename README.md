@@ -1,6 +1,6 @@
 # ShopEase
 
-ShopEase is a full-stack storefront application. This repository currently contains the solution foundation only. Catalog, cart, checkout, and authentication features will be added in later stages.
+ShopEase is a full-stack storefront application. Activity 1 adds catalogue products, cart business logic, MySQL persistence, and development-only cart APIs. Checkout and authentication will be added in later stages.
 
 Public repository: [https://github.com/primedecho/ShopEase](https://github.com/primedecho/ShopEase)
 
@@ -120,13 +120,23 @@ Start the standalone client in a second terminal:
 dotnet run --project ShopEase.Client --launch-profile https
 ```
 
-The API can start before MySQL is configured. Database access is registered when a password is available through user secrets or environment variables.
+Start MySQL and configure database credentials before starting the API. On startup the API applies migrations and seeds the catalogue. Cart endpoints are available only in Development and use an isolated cart key.
 
 ## Same-origin hosting
 
 `ShopEase.Api` is prepared to serve the Blazor client from the same origin. After the API starts, open [https://localhost:7201](https://localhost:7201) to load the hosted client files. `/api`, `/openapi`, and `/swagger` stay on the API routes. Unknown client routes fall back to `index.html`.
 
 This layout is ready for later cookie-based authentication, when the browser should call the API from the same origin as the UI. During current local development, the standalone client can still run on port 7202.
+
+## Activity 1
+
+Activity 1 implements product and cart business logic, the `CatalogProducts` and `Products` tables, repository and service layers, and cart APIs. See [docs/activity-1.md](docs/activity-1.md).
+
+Useful local endpoints:
+
+- Catalogue: [https://localhost:7201/api/products](https://localhost:7201/api/products)
+- Cart: [https://localhost:7201/api/cart](https://localhost:7201/api/cart)
+- Swagger UI: [https://localhost:7201/swagger](https://localhost:7201/swagger)
 
 ## Planned development activities
 

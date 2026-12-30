@@ -1,12 +1,12 @@
 # Planned development activities
 
-ShopEase is being built in stages. This repository currently contains the solution foundation only. Each later activity will be committed and pushed separately.
+ShopEase is being built in stages. Each later activity will be committed and pushed separately.
 
-1. **Domain models, shared contracts, and MySQL persistence**  
-   Add catalog and order domain models in `ShopEase.Core`, shared DTOs in `ShopEase.Shared`, Entity Framework Core mappings, and the first migrations against the local `Shop` database.
+1. **E-commerce business logic** — complete  
+   Product and cart domain classes, catalogue and cart persistence in `Shop`, development-only cart APIs, and NUnit coverage. See [activity-1.md](activity-1.md).
 
 2. **REST API endpoints and backend business logic**  
-   Implement controller-based API endpoints for catalog, cart, and order operations, with validation and a clear dependency on `ShopEase.Core`.
+   Continue API work for remaining store operations, with validation and a clear dependency on `ShopEase.Core`.
 
 3. **Blazor storefront and API integration**  
    Build the standalone Blazor WebAssembly pages and components that call the API for browsing products and managing a shopping flow.

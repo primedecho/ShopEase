@@ -29,4 +29,15 @@ Store the full connection string in user secrets when you prefer that over envir
 dotnet user-secrets set "ConnectionStrings:ShopEase" "Server=localhost;Port=3306;Database=Shop;User=shopease;Password=<local-password>;SslMode=None;AllowPublicKeyRetrieval=True" --project ShopEase.Api
 ```
 
-Schema, migrations, and seed data will be added in a later stage. Generated database files stay out of Git.
+Activity 1 creates:
+
+- `CatalogProducts` for catalogue items
+- `Products` for persisted development cart items
+
+Apply migrations with:
+
+```powershell
+dotnet ef database update --project ShopEase.Api
+```
+
+The API also applies migrations and seeds at least twelve catalogue products on startup. Generated database files stay out of Git. If Compose reports an access denied error after the `.env` password changes, recreate the local volume with `docker compose down -v` and start MySQL again.
