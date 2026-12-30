@@ -1,0 +1,11 @@
+@ShopEase.Api_HostAddress = https://localhost:7201
+
+GET {{ShopEase.Api_HostAddress}}/api/health
+Accept: application/json
+
+###
+
+GET {{ShopEase.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
