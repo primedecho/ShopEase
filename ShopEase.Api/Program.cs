@@ -12,6 +12,8 @@ using ShopEase.Core.Abstractions;
 using ShopEase.Core.Services;
 using ShopEase.Shared.Contracts;
 
+DotEnv.Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
 string[] clientOrigins = builder.Configuration
@@ -22,7 +24,7 @@ string? connectionString = DatabaseConnection.Resolve(builder.Configuration);
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException(
-        "Database credentials are required. Set ConnectionStrings:ShopEase in user secrets or the SHOPEASE_DB_* environment variables.");
+        "Database credentials are required. Copy .env.example to .env, set ConnectionStrings:ShopEase in user secrets, or set the SHOPEASE_DB_* environment variables.");
 }
 
 builder.Services.AddControllersWithViews(options =>

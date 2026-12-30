@@ -8,6 +8,7 @@ public class ShopEaseDbContextFactory : IDesignTimeDbContextFactory<ShopEaseDbCo
 {
     public ShopEaseDbContext CreateDbContext(string[] args)
     {
+        DotEnv.Load();
         string? connectionString = DatabaseConnection.ResolveFromEnvironment();
         if (string.IsNullOrWhiteSpace(connectionString))
         {

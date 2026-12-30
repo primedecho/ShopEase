@@ -16,7 +16,7 @@ Compose creates the `Shop` database and the application user from `.env`. Data i
 
 ## Connection settings
 
-The API reads credentials from environment variables or .NET user secrets. Do not put real passwords in `appsettings.json`.
+The API loads `.env` from the repository root on startup, then reads credentials from environment variables or .NET user secrets. Do not put real passwords in `appsettings.json`.
 
 Supported settings:
 

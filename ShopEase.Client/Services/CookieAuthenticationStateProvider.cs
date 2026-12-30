@@ -24,9 +24,10 @@ public class CookieAuthenticationStateProvider : AuthenticationStateProvider
         NotifyAuthenticationStateChanged(LoadCurrentStateAsync());
     }
 
-    private Task<AuthenticationState> LoadCurrentStateAsync()
+    private async Task<AuthenticationState> LoadCurrentStateAsync()
     {
-        return GetAuthenticationStateAsync();
+        UserDto? user = await _authApiService.GetCurrentUserAsync();
+        return new AuthenticationState(CreatePrincipal(user));
     }
 
     private static ClaimsPrincipal CreatePrincipal(UserDto? user)

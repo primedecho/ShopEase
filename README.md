@@ -1,71 +1,111 @@
 # ShopEase
 
-ShopEase is a full-stack storefront application. Activity 1 adds catalogue products, cart business logic, and MySQL persistence. Activity 2 adds the Blazor catalogue, product cards, shopping cart pages, and navigation. Activity 3 adds the storefront visual design, responsive layout, and accessibility improvements. Activity 4 adds ASP.NET Core Identity, cookie authentication, per-user carts, and request validation. Activity 5 adds cart state caching, demonstration checkout, and performance improvements.
+ShopEase is a full-stack e-commerce storefront built with Blazor WebAssembly, ASP.NET Core, Entity Framework Core, and MySQL. Shoppers can browse a catalogue, register, manage a personal cart, and confirm a **demonstration checkout**. Checkout records an order in MySQL. It does **not** take payment, collect card details, or talk to a payment processor.
 
 Public repository: [https://github.com/primedecho/ShopEase](https://github.com/primedecho/ShopEase)
 
-## Solution structure
+## Key functionalities
+
+- Catalogue of 14 seeded products with search and category filters
+- Product cards with images, prices, categories, and Add to Cart
+- Registration, login, and logout with ASP.NET Core Identity
+- Per-user shopping cart stored in MySQL
+- Cart totals calculated from current catalogue prices
+- Browser local storage of a non-sensitive cart snapshot, reconciled with the server
+- Demonstration checkout, order confirmation, and cart clearing
+- Responsive layouts for mobile, tablet, and desktop
+- Automated NUnit and bUnit tests
+
+## Screenshots
+
+Desktop home:
+
+![ShopEase home page on desktop](docs/screenshots/final-desktop-home.png)
+
+Desktop catalogue:
+
+![ShopEase product catalogue on desktop](docs/screenshots/final-desktop-products.png)
+
+Desktop cart:
+
+![ShopEase shopping cart on desktop](docs/screenshots/final-desktop-cart.png)
+
+Desktop demonstration checkout:
+
+![ShopEase demonstration checkout on desktop](docs/screenshots/final-desktop-checkout.png)
+
+Desktop order confirmation:
+
+![ShopEase demonstration order confirmation on desktop](docs/screenshots/final-desktop-confirmation.png)
+
+Tablet catalogue:
+
+![ShopEase product catalogue on tablet](docs/screenshots/final-tablet-products.png)
+
+Mobile home and catalogue:
+
+![ShopEase home page on mobile](docs/screenshots/final-mobile-home.png)
+
+![ShopEase product catalogue on mobile](docs/screenshots/final-mobile-products.png)
+
+## Architecture diagram
+
+```mermaid
+flowchart LR
+    Browser[Blazor WebAssembly client]
+    Api[ASP.NET Core API]
+    Identity[ASP.NET Core Identity]
+    Cache[Browser local storage]
+    Db[(MySQL Shop)]
+
+    Browser -->|HTTPS JSON and cookies| Api
+    Browser --> Cache
+    Api --> Identity
+    Api --> Db
+```
+
+The Blazor client never connects to MySQL. Catalogue, cart, authentication, and demonstration checkout all go through the API. More detail is in [docs/architecture.md](docs/architecture.md).
+
+## Project structure
 
 ```text
 ShopEase/
 ├── ShopEase.slnx
-├── ShopEase.Client/          Standalone Blazor WebAssembly application
-├── ShopEase.Api/             ASP.NET Core Web API with controllers
-├── ShopEase.Core/            Business logic and domain models
-├── ShopEase.Shared/          Shared DTOs and API contracts
-├── ShopEase.Tests/           NUnit tests
+├── ShopEase.Client/          Blazor WebAssembly storefront
+├── ShopEase.Api/             ASP.NET Core Web API and same-origin host
+├── ShopEase.Core/            Product, Cart, and service logic
+├── ShopEase.Shared/          DTOs shared by client and API
+├── ShopEase.Tests/           NUnit and bUnit tests
 ├── database/                 Local MySQL notes
-├── docs/                     Stage notes and screenshots
-├── submission/               Later submission materials
-├── docker-compose.yml        Local MySQL for the Shop database
+├── docs/                     Activity notes, architecture, screenshots
+├── submission/               Peer-review PDFs and answers
+├── docker-compose.yml        Local MySQL 8.4 for the Shop database
 ├── .env.example              Placeholder environment configuration
 └── README.md
 ```
 
-## Dependency direction
-
-- `ShopEase.Shared` has no project references.
-- `ShopEase.Core` references `ShopEase.Shared`.
-- `ShopEase.Api` references `ShopEase.Core` and `ShopEase.Shared`.
-- `ShopEase.Client` references `ShopEase.Shared`.
-- `ShopEase.Tests` references `ShopEase.Api`, `ShopEase.Client`, `ShopEase.Core`, and `ShopEase.Shared`.
-- `ShopEase.Api` also references `ShopEase.Client` so the backend can host the Blazor files from the same origin later.
-
-## Technologies
+## Technology stack
 
 | Area | Choice |
 | --- | --- |
 | SDK | .NET 11 (`global.json` pins 11.0.101) |
 | Client | Standalone Blazor WebAssembly |
 | API | ASP.NET Core Web API with controllers |
-| API docs | OpenAPI and Swagger UI |
+| Authentication | ASP.NET Core Identity with HTTP-only cookies |
 | Persistence | Entity Framework Core 11 with `Microting.EntityFrameworkCore.MySql` 11.0.1 |
 | Database | MySQL 8.4, database name `Shop` |
-| Tests | NUnit and bUnit |
-| Local secrets | Environment variables and .NET user secrets |
+| Tests | NUnit, bUnit, and `WebApplicationFactory` |
+| Local secrets | `.env`, environment variables, and .NET user secrets |
 
 Pomelo's MySQL provider currently stops at EF Core 9, and Oracle's `MySql.EntityFrameworkCore` 11 package is still a preview. Microting's provider is the EF Core 11-compatible MySQL package used here.
-
-## Local URLs
-
-| App | HTTPS | HTTP |
-| --- | --- | --- |
-| API, Swagger, and same-origin client host | https://localhost:7201 | http://localhost:5201 |
-| Standalone Blazor client | https://localhost:7202 | http://localhost:5202 |
-| MySQL | localhost:3306 | |
-
-Use the hosted client at `https://localhost:7201` for login, registration, and cart operations. Cookie authentication is same-origin, so the standalone client on port 7202 cannot complete authenticated cart requests.
-
-- OpenAPI: [https://localhost:7201/openapi/v1.json](https://localhost:7201/openapi/v1.json)
-- Swagger UI: [https://localhost:7201/swagger](https://localhost:7201/swagger)
-- Health: [https://localhost:7201/api/health](https://localhost:7201/api/health)
 
 ## Prerequisites
 
 - [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) for local MySQL
+- Git
 
-## Database credentials
+## Database configuration
 
 Keep real credentials out of Git. Copy the example file and replace the placeholders:
 
@@ -73,7 +113,9 @@ Keep real credentials out of Git. Copy the example file and replace the placehol
 Copy-Item .env.example .env
 ```
 
-`.env.example` contains placeholder values only. The API reads:
+`.env.example` contains placeholder values only. After you copy it, set unique local passwords for `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, and `SHOPEASE_DB_PASSWORD`.
+
+The API loads `.env` from the repository root on startup. It also accepts:
 
 - `ConnectionStrings:ShopEase` from user secrets or `ConnectionStrings__ShopEase`
 - `SHOPEASE_DB_HOST`, `SHOPEASE_DB_PORT`, `SHOPEASE_DB_NAME`, `SHOPEASE_DB_USER`, and `SHOPEASE_DB_PASSWORD`
@@ -92,83 +134,154 @@ dotnet user-secrets set "ConnectionStrings:ShopEase" "Server=localhost;Port=3306
 
 `appsettings.json` stores the server, port, database name, and user. It does not store a password.
 
-## Run locally
+The `Shop` database contains:
 
-Restore and build:
+- `CatalogProducts` for catalogue items
+- `Products` for persisted cart items owned by Identity users
+- `Orders` and `OrderItems` for demonstration checkout
+- ASP.NET Core Identity tables, including `AspNetUsers`
+
+## Local installation instructions
+
+Restore, build, and test:
 
 ```powershell
 dotnet restore ShopEase.slnx
 dotnet build ShopEase.slnx
-dotnet test ShopEase.slnx
 ```
 
-Start MySQL:
+Start MySQL, then run tests. Tests need the `Shop` database:
 
 ```powershell
 docker compose up -d
+dotnet test ShopEase.slnx
 ```
 
-Start the API:
+Start the API. It applies migrations, seeds the catalogue, and hosts the Blazor client:
 
 ```powershell
 dotnet run --project ShopEase.Api --launch-profile https
 ```
 
-Start the standalone client in a second terminal:
+Open [https://localhost:7201](https://localhost:7201). That is the supported path for login, cart, and demonstration checkout.
+
+Optional standalone client, useful for anonymous catalogue work:
 
 ```powershell
 dotnet run --project ShopEase.Client --launch-profile https
 ```
 
-Start MySQL and configure database credentials before starting the API. On startup the API applies migrations and seeds the catalogue. Cart endpoints require a signed-in user.
+The standalone client runs at [https://localhost:7202](https://localhost:7202). Cookie authentication is same-origin, so authenticated cart requests need the hosted origin on port 7201.
 
-## Same-origin hosting
+| App | HTTPS | HTTP |
+| --- | --- | --- |
+| API, Swagger, and hosted client | https://localhost:7201 | http://localhost:5201 |
+| Standalone Blazor client | https://localhost:7202 | http://localhost:5202 |
+| MySQL | localhost:3306 | |
 
-`ShopEase.Api` is prepared to serve the Blazor client from the same origin. After the API starts, open [https://localhost:7201](https://localhost:7201) to load the hosted client files. `/api`, `/openapi`, and `/swagger` stay on the API routes. Unknown client routes fall back to `index.html`.
+If Compose reports an access denied error after the `.env` password changes, the existing Docker volume still holds the original MySQL user password. Recreate the local volume with `docker compose down -v` and start MySQL again.
 
-Open [https://localhost:7201](https://localhost:7201) to register, log in, and manage a cart. The standalone client remains useful for anonymous catalogue work, but authenticated requests need the hosted origin.
+## Authentication implementation
 
-## Activity 1
+Registration and login use custom controllers and ASP.NET Core Identity:
 
-Activity 1 implements product and cart business logic, the `CatalogProducts` and `Products` tables, repository and service layers, and cart APIs. See [docs/activity-1.md](docs/activity-1.md).
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/logout`
+- `GET /api/auth/me`
+- `GET /api/auth/antiforgery`
 
-Useful local endpoints:
+A successful register or login sets the HTTP-only `ShopEase.Auth` cookie. The Blazor client asks `GET /api/auth/me` and never stores the cookie, password, or antiforgery token in `localStorage`.
 
-- Catalogue: [https://localhost:7201/api/products](https://localhost:7201/api/products)
-- Cart: [https://localhost:7201/api/cart](https://localhost:7201/api/cart)
+Passwords must be at least 8 characters and include uppercase, lowercase, a number, and a symbol. Identity hashes passwords before writing `AspNetUsers`.
+
+## API documentation
+
+Development OpenAPI and Swagger:
+
+- OpenAPI: [https://localhost:7201/openapi/v1.json](https://localhost:7201/openapi/v1.json)
 - Swagger UI: [https://localhost:7201/swagger](https://localhost:7201/swagger)
+- Health: [https://localhost:7201/api/health](https://localhost:7201/api/health)
 
-## Activity 2
+| Method | Route | Auth | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | Anonymous | Liveness check |
+| `GET` | `/api/products` | Anonymous | Catalogue |
+| `GET` | `/api/products/{id}` | Anonymous | One product |
+| `GET` | `/api/auth/antiforgery` | Anonymous | Antiforgery request token |
+| `POST` | `/api/auth/register` | Anonymous | Create an account and sign in |
+| `POST` | `/api/auth/login` | Anonymous | Sign in |
+| `POST` | `/api/auth/logout` | Cookie | Sign out |
+| `GET` | `/api/auth/me` | Cookie | Current user email |
+| `GET` | `/api/cart` | Required | Current user's cart |
+| `GET` | `/api/cart/total` | Required | Current user's cart total |
+| `POST` | `/api/cart/items` | Required | Add a product by id |
+| `DELETE` | `/api/cart/items/{productId}` | Required | Remove one quantity |
+| `POST` | `/api/checkout` | Required | Create a demonstration order and clear the cart |
+| `GET` | `/api/orders/{orderId}` | Required | Read the signed-in user's order |
 
-Activity 2 adds the Blazor storefront: `ProductCard`, the product catalogue, the shopping cart page, typed API services, and navigation. See [docs/activity-2.md](docs/activity-2.md).
+Cart writes send a product id and quantity. The API ignores client prices and recalculates totals from `CatalogProducts`.
 
-Open the standalone client at [https://localhost:7202](https://localhost:7202) or the hosted client at [https://localhost:7201](https://localhost:7201). Start the API first so the catalogue and cart can load.
+## State management
 
-## Activity 3
+`CartStateService` holds the current cart, item count, and total, and notifies subscribed components when state changes. `LocalStorageCartCache` stores a per-user snapshot in `localStorage` through JavaScript interop. After login or refresh, the client may show the cached snapshot, then replaces it with the authenticated server cart. Server prices and totals always win. Logout clears that user's cache entry. MySQL remains the authoritative store.
 
-Activity 3 adds the ShopEase visual identity, responsive catalogue and cart layouts, local product imagery, search and category filtering, and accessibility improvements. See [docs/activity-3.md](docs/activity-3.md).
+## Security measures
 
-## Activity 4
+- ASP.NET Core Identity password hashing
+- HTTP-only authentication cookies
+- Antiforgery tokens on state-changing requests
+- Server-side validation of registration, login, product ids, and quantities
+- EF Core parameterized queries
+- Blazor encoding of product, cart, and search text
+- Cart and order access limited to the signed-in Identity user
+- Security headers, including a same-origin Content Security Policy
+- Rate limiting on authentication endpoints
+- Secrets kept out of Git
 
-Activity 4 adds registration, login, logout, cookie authentication, antiforgery protection, per-user carts, and server-side validation. See [docs/activity-4.md](docs/activity-4.md).
+These controls reduce common risks. They do not make the application production-ready.
 
-Open the hosted client at [https://localhost:7201](https://localhost:7201). Register with a unique email and a password that has at least 8 characters, including uppercase, lowercase, a number, and a symbol.
+## Performance optimizations
 
-## Activity 5
+- Asynchronous API and database calls
+- EF Core `AsNoTracking` and projections on read queries
+- Indexes on catalogue, cart, and order lookup columns
+- Coalesced cart refresh requests
+- Debounced catalogue search
+- Compressed product JPEGs
+- Lazy-loaded product and cart images
 
-Activity 5 adds `CartStateService` notifications, per-user local storage of a non-sensitive cart snapshot, demonstration checkout, and measured performance work. See [docs/activity-5.md](docs/activity-5.md).
+Measured locally during Activity 5: product images fell from 2,544,416 bytes to 280,641 bytes. See [docs/activity-5.md](docs/activity-5.md).
 
-Open the hosted client at [https://localhost:7201](https://localhost:7201). After login, add products, review the cart, and confirm a demonstration order. Checkout does not take payment.
+## Testing instructions
 
-## Planned development activities
+Start MySQL first, then:
 
-1. Domain models, shared contracts, MySQL persistence, and cart APIs
-2. Blazor product components, catalogue, cart events, and navigation
-3. UI/UX design, responsive styling, and accessibility
-4. Authentication, input validation, and application security
-5. State management, persistence, and performance optimization
+```powershell
+dotnet test ShopEase.slnx
+```
 
-Details are in [docs/planned-activities.md](docs/planned-activities.md).
+The suite covers domain cart rules, persistence, API authorization, validation, checkout, cart state, and Blazor components. The final audit recorded **58 passed, 0 failed**.
+
+Manual checks should use [https://localhost:7201](https://localhost:7201): browse anonymously, confirm Add to Cart redirects to login, register, add products, refresh the cart, complete demonstration checkout, log out, and confirm another account cannot see the previous cart.
+
+## Known limitations
+
+- Checkout is a demonstration. It does not process payment or collect card details.
+- There is no inventory, tax, shipping, or order fulfilment workflow.
+- Authenticated cart and checkout require the hosted same-origin client.
+- The standalone client on port 7202 cannot send the Lax authentication cookie to the API.
+- Local HTTPS uses the development certificate.
+- This capstone is not a production deployment.
+
+## Activity notes
+
+- [Activity 1](docs/activity-1.md): domain models, MySQL persistence, and cart APIs
+- [Activity 2](docs/activity-2.md): Blazor components and cart events
+- [Activity 3](docs/activity-3.md): responsive design and accessibility
+- [Activity 4](docs/activity-4.md): Identity, validation, and security
+- [Activity 5](docs/activity-5.md): state, persistence, checkout, and performance
+- [Architecture](docs/architecture.md)
 
 ## Git
 
