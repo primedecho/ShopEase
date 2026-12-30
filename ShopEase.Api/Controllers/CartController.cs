@@ -100,11 +100,11 @@ public class CartController : ControllerBase
     private async Task<CartDto> BuildCartDto(string userId, CancellationToken cancellationToken)
     {
         IReadOnlyList<CartLine> items = await _cartService.GetCartItemsAsync(userId, cancellationToken);
-        decimal total = await _cartService.CalculateTotalAsync(userId, cancellationToken);
+        List<CartItemDto> itemDtos = items.Select(ContractMapper.ToDto).ToList();
         return new CartDto
         {
-            Items = items.Select(ContractMapper.ToDto).ToList(),
-            Total = total
+            Items = itemDtos,
+            Total = itemDtos.Sum(item => item.LineTotal)
         };
     }
 }

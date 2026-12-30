@@ -1,6 +1,6 @@
 # ShopEase
 
-ShopEase is a full-stack storefront application. Activity 1 adds catalogue products, cart business logic, and MySQL persistence. Activity 2 adds the Blazor catalogue, product cards, shopping cart pages, and navigation. Activity 3 adds the storefront visual design, responsive layout, and accessibility improvements. Activity 4 adds ASP.NET Core Identity, cookie authentication, per-user carts, and request validation.
+ShopEase is a full-stack storefront application. Activity 1 adds catalogue products, cart business logic, and MySQL persistence. Activity 2 adds the Blazor catalogue, product cards, shopping cart pages, and navigation. Activity 3 adds the storefront visual design, responsive layout, and accessibility improvements. Activity 4 adds ASP.NET Core Identity, cookie authentication, per-user carts, and request validation. Activity 5 adds cart state caching, demonstration checkout, and performance improvements.
 
 Public repository: [https://github.com/primedecho/ShopEase](https://github.com/primedecho/ShopEase)
 
@@ -154,6 +154,12 @@ Activity 4 adds registration, login, logout, cookie authentication, antiforgery 
 
 Open the hosted client at [https://localhost:7201](https://localhost:7201). Register with a unique email and a password that has at least 8 characters, including uppercase, lowercase, a number, and a symbol.
 
+## Activity 5
+
+Activity 5 adds `CartStateService` notifications, per-user local storage of a non-sensitive cart snapshot, demonstration checkout, and measured performance work. See [docs/activity-5.md](docs/activity-5.md).
+
+Open the hosted client at [https://localhost:7201](https://localhost:7201). After login, add products, review the cart, and confirm a demonstration order. Checkout does not take payment.
+
 ## Planned development activities
 
 1. Domain models, shared contracts, MySQL persistence, and cart APIs
@@ -162,7 +168,7 @@ Open the hosted client at [https://localhost:7201](https://localhost:7201). Regi
 4. Authentication, input validation, and application security
 5. State management, persistence, and performance optimization
 
-Details are in [docs/planned-activities.md](docs/planned-activities.md). Later stages will be committed and pushed separately.
+Details are in [docs/planned-activities.md](docs/planned-activities.md).
 
 ## Git
 

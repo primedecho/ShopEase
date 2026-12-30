@@ -16,6 +16,10 @@ public class ShopEaseDbContext : IdentityDbContext<IdentityUser>
 
     public DbSet<CartItemEntity> CartItems => Set<CartItemEntity>();
 
+    public DbSet<OrderEntity> Orders => Set<OrderEntity>();
+
+    public DbSet<OrderItemEntity> OrderItems => Set<OrderItemEntity>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -45,6 +49,36 @@ public class ShopEaseDbContext : IdentityDbContext<IdentityUser>
                 .WithMany()
                 .HasForeignKey(item => item.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<OrderEntity>(entity =>
+        {
+            entity.ToTable("Orders");
+            entity.HasKey(order => order.OrderId);
+            entity.Property(order => order.Total).HasPrecision(18, 2);
+            entity.Property(order => order.UserId).HasMaxLength(255).IsRequired();
+            entity.HasIndex(order => order.UserId);
+            entity.HasOne<IdentityUser>()
+                .WithMany()
+                .HasForeignKey(order => order.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(order => order.Items)
+                .WithOne(item => item.Order)
+                .HasForeignKey(item => item.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<OrderItemEntity>(entity =>
+        {
+            entity.ToTable("OrderItems");
+            entity.HasKey(item => item.OrderItemId);
+            entity.Property(item => item.UnitPrice).HasPrecision(18, 2);
+            entity.Property(item => item.LineTotal).HasPrecision(18, 2);
+            entity.HasIndex(item => item.OrderId);
+            entity.HasOne<CatalogProductEntity>()
+                .WithMany()
+                .HasForeignKey(item => item.ProductID)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

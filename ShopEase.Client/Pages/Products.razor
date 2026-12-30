@@ -10,7 +10,7 @@
 <PageTitle>Products</PageTitle>
 
 <h1>Products</h1>
-<p class="lede">Browse the ShopEase catalogue, filter by category, and add items to your cart after you log in.</p>
+<p class="lede">Browse the catalogue, filter by category, and add items after you log in.</p>
 
 @if (_loading)
 {
@@ -39,8 +39,8 @@ else
                    name="product-search"
                    autocomplete="off"
                    placeholder="Search by name or category"
-                   @bind="_searchText"
-                   @bind:event="oninput" />
+                   value="@_searchInput"
+                   @oninput="OnSearchInput" />
         </div>
         <div class="field">
             <label for="product-category">Category</label>
@@ -75,7 +75,9 @@ else
     private bool _loading = true;
     private string? _errorMessage;
     private string _searchText = string.Empty;
+    private string _searchInput = string.Empty;
     private string _selectedCategory = string.Empty;
+    private int _searchVersion;
 
     private IReadOnlyList<string> _categories =>
         _products.Select(product => product.Category).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(category => category).ToList();
@@ -101,7 +103,7 @@ else
         }
         else
         {
-            CartState.Clear();
+            await CartState.ClearAsync();
         }
     }
 
@@ -130,6 +132,20 @@ else
         {
             _loading = false;
         }
+    }
+
+    private async Task OnSearchInput(ChangeEventArgs args)
+    {
+        _searchInput = args.Value?.ToString() ?? string.Empty;
+        int version = ++_searchVersion;
+        await Task.Delay(200);
+        if (version != _searchVersion)
+        {
+            return;
+        }
+
+        _searchText = _searchInput;
+        await InvokeAsync(StateHasChanged);
     }
 
     private bool MatchesFilters(Product product)
@@ -176,5 +192,6 @@ else
     {
         CartState.Changed -= HandleCartChanged;
         AuthenticationState.AuthenticationStateChanged -= HandleAuthenticationChanged;
+        _searchVersion++;
     }
 }

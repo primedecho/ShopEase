@@ -4,7 +4,7 @@
     <div class="product-card-media">
         @if (!string.IsNullOrWhiteSpace(Product.ImageUrl))
         {
-            <img class="product-card-image" src="@Product.ImageUrl" alt="@Product.Name" />
+            <img class="product-card-image" src="@Product.ImageUrl" alt="@Product.Name" loading="lazy" decoding="async" width="800" height="600" />
         }
         else
         {

@@ -16,7 +16,7 @@ partial class ShopEaseDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230223633_IdentityAndUserCarts";
+    public override string LastMigrationId => "20261230224445_DemonstrationOrders";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -289,6 +289,75 @@ partial class ShopEaseDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("CatalogProducts");
             });
 
+        modelBuilder.Entity("ShopEase.Api.Data.Entities.OrderEntity", b =>
+            {
+                var orderId = b.Property<int>("OrderId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(orderId);
+
+                b.Property<DateTime>("CreatedUtc")
+                    .HasColumnType("datetime(6)");
+
+                b.Property<bool>("IsDemonstration")
+                    .HasColumnType("tinyint(1)");
+
+                b.Property<decimal>("Total")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("varchar(255)");
+
+                b.HasKey("OrderId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("Orders");
+            });
+
+        modelBuilder.Entity("ShopEase.Api.Data.Entities.OrderItemEntity", b =>
+            {
+                var orderItemId = b.Property<int>("OrderItemId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(orderItemId);
+
+                b.Property<decimal>("LineTotal")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("varchar(200)");
+
+                b.Property<int>("OrderId")
+                    .HasColumnType("int");
+
+                b.Property<int>("ProductID")
+                    .HasColumnType("int");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("UnitPrice")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.HasKey("OrderItemId");
+
+                b.HasIndex("OrderId");
+
+                b.HasIndex("ProductID");
+
+                b.ToTable("OrderItems");
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
             {
                 b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -357,9 +426,40 @@ partial class ShopEaseDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("CatalogProduct");
             });
 
+        modelBuilder.Entity("ShopEase.Api.Data.Entities.OrderEntity", b =>
+            {
+                b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("ShopEase.Api.Data.Entities.OrderItemEntity", b =>
+            {
+                b.HasOne("ShopEase.Api.Data.Entities.OrderEntity", "Order")
+                    .WithMany("Items")
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("ShopEase.Api.Data.Entities.CatalogProductEntity", null)
+                    .WithMany()
+                    .HasForeignKey("ProductID")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Order");
+            });
+
         modelBuilder.Entity("ShopEase.Api.Data.Entities.CatalogProductEntity", b =>
             {
                 b.Navigation("CartItems");
+            });
+
+        modelBuilder.Entity("ShopEase.Api.Data.Entities.OrderEntity", b =>
+            {
+                b.Navigation("Items");
             });
 #pragma warning restore 612, 618
     }

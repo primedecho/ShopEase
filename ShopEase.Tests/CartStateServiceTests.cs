@@ -13,6 +13,11 @@ public class CartStateServiceTests
         var handler = new StubHttpMessageHandler(request =>
         {
             string path = request.RequestUri!.AbsolutePath;
+            if (request.Method == HttpMethod.Get && path == "/api/auth/me")
+            {
+                return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"email":"shopper@example.com"}""");
+            }
+
             if (request.Method == HttpMethod.Get && path == "/api/auth/antiforgery")
             {
                 return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"token":"test-antiforgery-token"}""");
@@ -62,6 +67,11 @@ public class CartStateServiceTests
 
         var handler = new DelayedHandler(async request =>
         {
+            if (request.Method == HttpMethod.Get && request.RequestUri!.AbsolutePath == "/api/auth/me")
+            {
+                return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"email":"shopper@example.com"}""");
+            }
+
             if (request.Method == HttpMethod.Get && request.RequestUri!.AbsolutePath == "/api/auth/antiforgery")
             {
                 return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"token":"test-antiforgery-token"}""");
@@ -102,6 +112,11 @@ public class CartStateServiceTests
 
         var handler = new DelayedHandler(async request =>
         {
+            if (request.Method == HttpMethod.Get && request.RequestUri!.AbsolutePath == "/api/auth/me")
+            {
+                return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"email":"shopper@example.com"}""");
+            }
+
             if (request.Method == HttpMethod.Get && request.RequestUri!.AbsolutePath == "/api/auth/antiforgery")
             {
                 return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"token":"test-antiforgery-token"}""");
@@ -136,11 +151,89 @@ public class CartStateServiceTests
         Assert.That(state.Total, Is.EqualTo(999.99m));
     }
 
+    [Test]
+    public async Task RefreshAsync_RestoresCachedCartThenUsesServerTotals()
+    {
+        var cache = new MemoryCartCache();
+        await cache.WriteAsync("shopper@example.com", new ShopEase.Shared.Contracts.CartDto
+        {
+            Items =
+            [
+                new ShopEase.Shared.Contracts.CartItemDto
+                {
+                    ProductID = 1,
+                    Name = "Laptop",
+                    Price = 1.00m,
+                    Category = "Electronics",
+                    Quantity = 1,
+                    LineTotal = 1.00m
+                }
+            ],
+            Total = 1.00m
+        });
+
+        var handler = new StubHttpMessageHandler(request =>
+        {
+            string path = request.RequestUri!.AbsolutePath;
+            if (request.Method == HttpMethod.Get && path == "/api/auth/me")
+            {
+                return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"email":"shopper@example.com"}""");
+            }
+
+            return StubHttpMessageHandler.Json(
+                HttpStatusCode.OK,
+                """{"items":[{"productID":1,"name":"Laptop","price":999.99,"category":"Electronics","quantity":1,"lineTotal":999.99}],"total":999.99}""");
+        });
+
+        var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://localhost:7201/") };
+        var antiforgeryService = new AntiforgeryService(httpClient);
+        CartStateService state = new(
+            new CartApiService(httpClient, antiforgeryService),
+            cache,
+            new AuthApiService(httpClient, antiforgeryService));
+
+        await state.RefreshAsync();
+
+        Assert.That(state.Total, Is.EqualTo(999.99m));
+        Assert.That(state.Items[0].Price, Is.EqualTo(999.99m));
+    }
+
+    [Test]
+    public async Task ClearAsync_RemovesCachedCartForCurrentUser()
+    {
+        var cache = new MemoryCartCache();
+        var handler = new StubHttpMessageHandler(request =>
+        {
+            if (request.RequestUri!.AbsolutePath == "/api/auth/me")
+            {
+                return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"email":"shopper@example.com"}""");
+            }
+
+            return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"items":[],"total":0}""");
+        });
+        var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://localhost:7201/") };
+        var antiforgeryService = new AntiforgeryService(httpClient);
+        CartStateService state = new(
+            new CartApiService(httpClient, antiforgeryService),
+            cache,
+            new AuthApiService(httpClient, antiforgeryService));
+
+        await state.RefreshAsync();
+        await cache.WriteAsync("shopper@example.com", new ShopEase.Shared.Contracts.CartDto { Total = 10m });
+        await state.ClearAsync();
+
+        Assert.That(cache.Contains("shopper@example.com"), Is.False);
+        Assert.That(state.ItemCount, Is.EqualTo(0));
+    }
+
     private static CartStateService CreateState(HttpMessageHandler handler)
     {
         var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://localhost:7201/") };
         var antiforgeryService = new AntiforgeryService(httpClient);
-        return new CartStateService(new CartApiService(httpClient, antiforgeryService));
+        return new CartStateService(
+            new CartApiService(httpClient, antiforgeryService),
+            new MemoryCartCache(),
+            new AuthApiService(httpClient, antiforgeryService));
     }
 
     private sealed class DelayedHandler : HttpMessageHandler

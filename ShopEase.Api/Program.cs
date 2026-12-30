@@ -7,6 +7,7 @@ using Microting.EntityFrameworkCore.MySql.Infrastructure;
 using ShopEase.Api.Data;
 using ShopEase.Api.Repositories;
 using ShopEase.Api.Security;
+using ShopEase.Api.Services;
 using ShopEase.Core.Abstractions;
 using ShopEase.Core.Services;
 using ShopEase.Shared.Contracts;
@@ -121,6 +122,7 @@ builder.Services.AddScoped<ICatalogRepository, CatalogRepository>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<CheckoutService>();
 
 var app = builder.Build();
 

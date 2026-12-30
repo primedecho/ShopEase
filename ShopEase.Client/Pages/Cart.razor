@@ -46,7 +46,7 @@ else
                 {
                     <li class="cart-item">
                         <div class="cart-item-media">
-                            <img src="@ProductImages.ForProduct(item.ProductID)" alt="@item.Name" />
+                            <img src="@ProductImages.ForProduct(item.ProductID)" alt="@item.Name" loading="lazy" decoding="async" />
                         </div>
                         <div class="cart-item-details">
                             <h3>@item.Name</h3>
@@ -83,6 +83,7 @@ else
                 <span>Total price</span>
                 <span>$@CartState.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</span>
             </p>
+            <p><a class="button-link" href="checkout">Demonstration checkout</a></p>
             <p><a href="products">Continue shopping</a></p>
         </aside>
     </div>
@@ -115,7 +116,7 @@ else
             }
             else
             {
-                CartState.Clear();
+                await CartState.ClearAsync();
                 _errorMessage = null;
             }
         }

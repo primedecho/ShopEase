@@ -17,24 +17,22 @@ public class CartRepository : ICartRepository
 
     public async Task<IReadOnlyList<CartLine>> GetItemsAsync(string userId, CancellationToken cancellationToken = default)
     {
-        List<CartItemEntity> items = await _context.CartItems
+        return await _context.CartItems
             .AsNoTracking()
-            .Include(item => item.CatalogProduct)
             .Where(item => item.UserId == userId)
             .OrderBy(item => item.CartItemId)
-            .ToListAsync(cancellationToken);
-
-        return items.Select(item => new CartLine
-        {
-            Product = new Product
+            .Select(item => new CartLine
             {
-                ProductID = item.CatalogProduct.ProductID,
-                Name = item.CatalogProduct.Name,
-                Price = item.UnitPrice,
-                Category = item.CatalogProduct.Category
-            },
-            Quantity = item.Quantity
-        }).ToList();
+                Product = new Product
+                {
+                    ProductID = item.CatalogProduct.ProductID,
+                    Name = item.CatalogProduct.Name,
+                    Price = item.CatalogProduct.Price,
+                    Category = item.CatalogProduct.Category
+                },
+                Quantity = item.Quantity
+            })
+            .ToListAsync(cancellationToken);
     }
 
     public async Task AddProductAsync(string userId, Product product, int quantity, CancellationToken cancellationToken = default)

@@ -1,0 +1,152 @@
+@page "/checkout"
+@using ShopEase.Shared.Contracts
+@inject CartStateService CartState
+@inject CheckoutApiService CheckoutApi
+@inject AuthenticationStateProvider AuthenticationState
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<PageTitle>Demonstration checkout</PageTitle>
+
+<h1>Demonstration checkout</h1>
+<p class="demo-banner" role="note">This checkout is a demonstration. ShopEase does not take payment or collect card details.</p>
+
+@if (_loading)
+{
+    <p class="status-message" role="status">Loading checkout...</p>
+}
+else if (!_authenticated)
+{
+    <div class="empty-cart">
+        <p class="status-message">Log in to review your cart and confirm a demonstration order.</p>
+        <a class="button-link" href="login">Login</a>
+    </div>
+}
+else if (CartState.Items.Count == 0)
+{
+    <div class="empty-cart">
+        <p class="status-message">Your cart is empty. Add products before checkout.</p>
+        <a class="button-link" href="products">Browse products</a>
+    </div>
+}
+else
+{
+    @if (!string.IsNullOrWhiteSpace(_errorMessage))
+    {
+        <p class="status-message status-error" role="alert">@_errorMessage</p>
+    }
+
+    <div class="cart-layout">
+        <section aria-labelledby="checkout-items-heading">
+            <h2 id="checkout-items-heading">Review cart contents</h2>
+            <ul class="cart-list">
+                @foreach (CartItemDto item in CartState.Items)
+                {
+                    <li class="cart-item">
+                        <div class="cart-item-media">
+                            <img src="@ProductImages.ForProduct(item.ProductID)" alt="@item.Name" loading="lazy" decoding="async" />
+                        </div>
+                        <div class="cart-item-details">
+                            <h3>@item.Name</h3>
+                            <p>Quantity: @item.Quantity</p>
+                            <p>Line total: $@item.LineTotal.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
+        <aside class="order-summary" aria-labelledby="checkout-summary-heading">
+            <h2 id="checkout-summary-heading">Demonstration order</h2>
+            <p class="summary-row">
+                <span>Items</span>
+                <span>@CartState.ItemCount</span>
+            </p>
+            <p class="cart-total">
+                <span>Total price</span>
+                <span>$@CartState.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</span>
+            </p>
+            <p>The server recalculates this total from catalogue prices before saving the order.</p>
+            <button type="button" class="btn-primary" disabled="@(_busy || CartState.IsBusy)" @onclick="ConfirmAsync">
+                Confirm demonstration order
+            </button>
+            <p><a href="cart">Return to cart</a></p>
+        </aside>
+    </div>
+}
+
+@code {
+    private bool _loading = true;
+    private bool _authenticated;
+    private bool _busy;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        CartState.Changed += HandleCartChanged;
+        AuthenticationState.AuthenticationStateChanged += HandleAuthenticationChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            AuthenticationState state = await AuthenticationState.GetAuthenticationStateAsync();
+            _authenticated = state.User.Identity?.IsAuthenticated == true;
+            if (_authenticated)
+            {
+                await CartState.RefreshAsync();
+            }
+            else
+            {
+                await CartState.ClearAsync();
+            }
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Checkout could not be loaded.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task ConfirmAsync()
+    {
+        _busy = true;
+        _errorMessage = null;
+        try
+        {
+            OrderDto order = await CheckoutApi.CheckoutAsync();
+            await CartState.ApplyServerCartAsync(new CartDto());
+            Navigation.NavigateTo($"orders/{order.OrderId}");
+        }
+        catch (Exception exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void HandleCartChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async void HandleAuthenticationChanged(Task<AuthenticationState> task)
+    {
+        await LoadAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        CartState.Changed -= HandleCartChanged;
+        AuthenticationState.AuthenticationStateChanged -= HandleAuthenticationChanged;
+    }
+}

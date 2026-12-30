@@ -14,5 +14,5 @@ ShopEase is being built in stages. Each later activity will be committed and pus
 4. **Authentication, input validation, and application security** — complete  
    ASP.NET Core Identity, cookie authentication, per-user cart authorization, request validation, and security tests. See [activity-4.md](activity-4.md).
 
-5. **State management, persistence, and performance optimization**  
-   Cart state caching, demonstration checkout, and measured performance improvements.
+5. **State management, persistence, and performance optimization** — complete  
+   Cart state caching, demonstration checkout, and measured performance improvements. See [activity-5.md](activity-5.md).

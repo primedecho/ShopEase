@@ -19,8 +19,11 @@ public class StorefrontPageComponentTests : BunitContext
         Services.AddSingleton(httpClient);
         Services.AddSingleton<AuthenticationStateProvider>(_authenticationState);
         Services.AddSingleton<AntiforgeryService>();
+        Services.AddSingleton<AuthApiService>();
+        Services.AddSingleton<ICartCache, MemoryCartCache>();
         Services.AddSingleton<ProductApiService>();
         Services.AddSingleton<CartApiService>();
+        Services.AddSingleton<CheckoutApiService>();
         Services.AddSingleton<CartStateService>();
         Services.AddAuthorization();
     }
@@ -114,11 +117,13 @@ public class StorefrontPageComponentTests : BunitContext
         page.WaitForAssertion(() => Assert.That(page.FindAll(".product-card"), Has.Count.EqualTo(2)));
 
         page.Find("#product-search").Input("laptop");
+        Thread.Sleep(400);
         page.WaitForAssertion(() => Assert.That(page.FindAll(".product-card"), Has.Count.EqualTo(1)));
         Assert.That(page.Markup, Does.Contain("Laptop"));
         Assert.That(page.Markup, Does.Not.Contain("The Pragmatic Programmer"));
 
         page.Find("#product-search").Input("zzzz");
+        Thread.Sleep(400);
         page.WaitForAssertion(() => Assert.That(page.Markup, Does.Contain("No products match your search.")));
         Assert.That(page.FindAll(".product-card"), Is.Empty);
     }
@@ -137,6 +142,7 @@ public class StorefrontPageComponentTests : BunitContext
         page.WaitForAssertion(() => Assert.That(page.FindAll(".product-card"), Has.Count.EqualTo(1)));
 
         page.Find("#product-search").Input("<script>alert(1)</script>");
+        Thread.Sleep(400);
         page.WaitForAssertion(() => Assert.That(page.Markup, Does.Contain("No products match your search.")));
         Assert.That(page.FindAll("script"), Is.Empty);
         Assert.That(page.FindAll(".product-card"), Is.Empty);
@@ -155,8 +161,7 @@ public class StorefrontPageComponentTests : BunitContext
     public void CartPage_ShowsEmptyCartMessage()
     {
         _authenticationState.SetAuthenticated("shopper@example.com");
-        _handler.Responder = _ => Task.FromResult(
-            StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"items":[],"total":0}"""));
+        _handler.Responder = request => Task.FromResult(AuthenticatedCartResponse(request, """{"items":[],"total":0}"""));
 
         IRenderedComponent<Cart> page = Render<Cart>();
 
@@ -171,6 +176,11 @@ public class StorefrontPageComponentTests : BunitContext
         int remainingQuantity = 2;
         _handler.Responder = request =>
         {
+            if (request.RequestUri!.AbsolutePath == "/api/auth/me")
+            {
+                return Task.FromResult(StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"email":"shopper@example.com"}"""));
+            }
+
             if (request.RequestUri!.AbsolutePath == "/api/auth/antiforgery")
             {
                 return Task.FromResult(StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"token":"test-antiforgery-token"}"""));
@@ -203,7 +213,15 @@ public class StorefrontPageComponentTests : BunitContext
     public void CartPage_ShowsApiErrorMessage()
     {
         _authenticationState.SetAuthenticated("shopper@example.com");
-        _handler.Responder = _ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError));
+        _handler.Responder = request =>
+        {
+            if (request.RequestUri!.AbsolutePath == "/api/auth/me")
+            {
+                return Task.FromResult(StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"email":"shopper@example.com"}"""));
+            }
+
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError));
+        };
 
         IRenderedComponent<Cart> page = Render<Cart>();
 
@@ -220,8 +238,18 @@ public class StorefrontPageComponentTests : BunitContext
                 return Task.FromResult(StubHttpMessageHandler.Json(HttpStatusCode.OK, productsJson));
             }
 
-            return Task.FromResult(StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"items":[],"total":0}"""));
+            return Task.FromResult(AuthenticatedCartResponse(request, """{"items":[],"total":0}"""));
         };
+    }
+
+    private static HttpResponseMessage AuthenticatedCartResponse(HttpRequestMessage request, string cartJson)
+    {
+        if (request.RequestUri!.AbsolutePath == "/api/auth/me")
+        {
+            return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"email":"shopper@example.com"}""");
+        }
+
+        return StubHttpMessageHandler.Json(HttpStatusCode.OK, cartJson);
     }
 
     private sealed class TestAuthenticationStateProvider : AuthenticationStateProvider

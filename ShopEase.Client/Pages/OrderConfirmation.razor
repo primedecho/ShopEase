@@ -1,0 +1,98 @@
+@page "/orders/{OrderId:int}"
+@using ShopEase.Shared.Contracts
+@inject CheckoutApiService CheckoutApi
+@inject AuthenticationStateProvider AuthenticationState
+@implements IDisposable
+
+<PageTitle>Order confirmation</PageTitle>
+
+<h1>Order confirmation</h1>
+<p class="lede">This confirmation is for a demonstration order. No payment was taken.</p>
+
+@if (_loading)
+{
+    <p class="status-message" role="status">Loading order...</p>
+}
+else if (!_authenticated)
+{
+    <p class="status-message">Log in to view this demonstration order.</p>
+    <p><a class="button-link" href="login">Login</a></p>
+}
+else if (_order is null)
+{
+    <p class="status-message status-error" role="alert">The order was not found.</p>
+}
+else
+{
+    <section class="order-summary" aria-labelledby="confirmation-heading">
+        <h2 id="confirmation-heading">Demonstration order @_order.OrderId</h2>
+        <p>Placed @_order.CreatedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
+        <ul class="cart-list">
+            @foreach (OrderItemDto item in _order.Items)
+            {
+                <li class="cart-item">
+                    <div class="cart-item-details">
+                        <h3>@item.Name</h3>
+                        <p>Quantity: @item.Quantity</p>
+                        <p>Line total: $@item.LineTotal.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
+                    </div>
+                </li>
+            }
+        </ul>
+        <p class="cart-total">
+            <span>Total price</span>
+            <span>$@_order.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</span>
+        </p>
+        <p><a class="button-link" href="products">Continue shopping</a></p>
+    </section>
+}
+
+@code {
+    [Parameter]
+    public int OrderId { get; set; }
+
+    private bool _loading = true;
+    private bool _authenticated;
+    private OrderDto? _order;
+
+    protected override void OnInitialized()
+    {
+        AuthenticationState.AuthenticationStateChanged += HandleAuthenticationChanged;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        AuthenticationState state = await AuthenticationState.GetAuthenticationStateAsync();
+        _authenticated = state.User.Identity?.IsAuthenticated == true;
+        if (_authenticated)
+        {
+            try
+            {
+                _order = await CheckoutApi.GetOrderAsync(OrderId);
+            }
+            catch (Exception)
+            {
+                _order = null;
+            }
+        }
+
+        _loading = false;
+    }
+
+    private async void HandleAuthenticationChanged(Task<AuthenticationState> task)
+    {
+        await LoadAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        AuthenticationState.AuthenticationStateChanged -= HandleAuthenticationChanged;
+    }
+}

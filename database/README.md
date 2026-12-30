@@ -33,6 +33,7 @@ The database contains:
 
 - `CatalogProducts` for catalogue items
 - `Products` for persisted cart items owned by Identity users
+- `Orders` and `OrderItems` for demonstration checkout
 - ASP.NET Core Identity tables, including `AspNetUsers`
 
 Apply migrations with:

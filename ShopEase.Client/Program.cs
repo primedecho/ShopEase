@@ -20,8 +20,10 @@ builder.Services.AddScoped<AuthApiService>();
 builder.Services.AddScoped<CookieAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(provider =>
     provider.GetRequiredService<CookieAuthenticationStateProvider>());
+builder.Services.AddScoped<ICartCache, LocalStorageCartCache>();
 builder.Services.AddScoped<ProductApiService>();
 builder.Services.AddScoped<CartApiService>();
+builder.Services.AddScoped<CheckoutApiService>();
 builder.Services.AddScoped<CartStateService>();
 
 await builder.Build().RunAsync();
