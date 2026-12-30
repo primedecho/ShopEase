@@ -29,10 +29,11 @@ Store the full connection string in user secrets when you prefer that over envir
 dotnet user-secrets set "ConnectionStrings:ShopEase" "Server=localhost;Port=3306;Database=Shop;User=shopease;Password=<local-password>;SslMode=None;AllowPublicKeyRetrieval=True" --project ShopEase.Api
 ```
 
-Activity 1 creates:
+The database contains:
 
 - `CatalogProducts` for catalogue items
-- `Products` for persisted development cart items
+- `Products` for persisted cart items owned by Identity users
+- ASP.NET Core Identity tables, including `AspNetUsers`
 
 Apply migrations with:
 

@@ -1,5 +1,4 @@
 using System.Net;
-using Microsoft.JSInterop;
 using ShopEase.Client.Models;
 using ShopEase.Client.Services;
 
@@ -14,6 +13,11 @@ public class CartStateServiceTests
         var handler = new StubHttpMessageHandler(request =>
         {
             string path = request.RequestUri!.AbsolutePath;
+            if (request.Method == HttpMethod.Get && path == "/api/auth/antiforgery")
+            {
+                return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"token":"test-antiforgery-token"}""");
+            }
+
             if (request.Method == HttpMethod.Get && path == "/api/cart")
             {
                 return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"items":[],"total":0}""");
@@ -58,6 +62,11 @@ public class CartStateServiceTests
 
         var handler = new DelayedHandler(async request =>
         {
+            if (request.Method == HttpMethod.Get && request.RequestUri!.AbsolutePath == "/api/auth/antiforgery")
+            {
+                return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"token":"test-antiforgery-token"}""");
+            }
+
             if (request.Method == HttpMethod.Post)
             {
                 addCalls++;
@@ -93,6 +102,11 @@ public class CartStateServiceTests
 
         var handler = new DelayedHandler(async request =>
         {
+            if (request.Method == HttpMethod.Get && request.RequestUri!.AbsolutePath == "/api/auth/antiforgery")
+            {
+                return StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"token":"test-antiforgery-token"}""");
+            }
+
             if (request.Method == HttpMethod.Post)
             {
                 started.TrySetResult();
@@ -125,40 +139,8 @@ public class CartStateServiceTests
     private static CartStateService CreateState(HttpMessageHandler handler)
     {
         var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://localhost:7201/") };
-        var cartKeyService = new CartKeyService(new FakeJsRuntime());
-        return new CartStateService(new CartApiService(httpClient, cartKeyService));
-    }
-
-    private sealed class FakeJsRuntime : IJSRuntime
-    {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
-        {
-            try
-            {
-                if (identifier == "shopEaseStorage.get")
-                {
-                    return ValueTask.FromResult((TValue)(object)"testdevcart01");
-                }
-
-                return ValueTask.FromResult(default(TValue)!);
-            }
-            catch (InvalidOperationException)
-            {
-                return ValueTask.FromResult(default(TValue)!);
-            }
-        }
-
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args)
-        {
-            try
-            {
-                return InvokeAsync<TValue>(identifier, args);
-            }
-            catch (InvalidOperationException)
-            {
-                return ValueTask.FromResult(default(TValue)!);
-            }
-        }
+        var antiforgeryService = new AntiforgeryService(httpClient);
+        return new CartStateService(new CartApiService(httpClient, antiforgeryService));
     }
 
     private sealed class DelayedHandler : HttpMessageHandler

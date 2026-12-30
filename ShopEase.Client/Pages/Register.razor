@@ -1,0 +1,74 @@
+@page "/register"
+@inject AuthApiService AuthApi
+@inject CookieAuthenticationStateProvider AuthState
+@inject CartStateService CartState
+@inject NavigationManager Navigation
+
+<PageTitle>Register</PageTitle>
+
+<h1>Register</h1>
+<p class="lede">Create a ShopEase account with a unique email and a strong password.</p>
+
+<EditForm Model="_model" OnValidSubmit="RegisterAsync" class="auth-form" FormName="register">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    @if (!string.IsNullOrWhiteSpace(_errorMessage))
+    {
+        <p class="status-message status-error" role="alert">@_errorMessage</p>
+    }
+
+    <div class="field">
+        <label for="register-email">Email</label>
+        <InputText id="register-email" @bind-Value="_model.Email" autocomplete="username" />
+        <ValidationMessage For="() => _model.Email" />
+    </div>
+    <div class="field">
+        <label for="register-password">Password</label>
+        <InputText id="register-password" type="password" @bind-Value="_model.Password" autocomplete="new-password" />
+        <ValidationMessage For="() => _model.Password" />
+    </div>
+    <div class="field">
+        <label for="register-confirm-password">Confirm password</label>
+        <InputText id="register-confirm-password" type="password" @bind-Value="_model.ConfirmPassword" autocomplete="new-password" />
+        <ValidationMessage For="() => _model.ConfirmPassword" />
+    </div>
+    <p class="lede">Use at least 8 characters, including uppercase, lowercase, a number, and a symbol.</p>
+    <button type="submit" class="btn-primary" disabled="@_busy">Create account</button>
+</EditForm>
+
+<p>Already registered? <a href="login">Login</a></p>
+
+@code {
+    private readonly RegisterRequest _model = new();
+    private bool _busy;
+    private string? _errorMessage;
+
+    private async Task RegisterAsync()
+    {
+        _busy = true;
+        _errorMessage = null;
+
+        try
+        {
+            AuthResult result = await AuthApi.RegisterAsync(_model);
+            if (!result.Succeeded)
+            {
+                _errorMessage = result.ErrorMessage;
+                return;
+            }
+
+            AuthState.NotifyUserChanged();
+            await CartState.RefreshAsync();
+            Navigation.NavigateTo("products");
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Registration could not be completed. Try again.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

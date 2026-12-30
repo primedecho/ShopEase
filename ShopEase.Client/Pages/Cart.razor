@@ -2,6 +2,7 @@
 @using ShopEase.Client.Services
 @using ShopEase.Shared.Contracts
 @inject CartStateService CartState
+@inject AuthenticationStateProvider AuthenticationState
 @implements IDisposable
 
 <PageTitle>Shopping Cart</PageTitle>
@@ -11,6 +12,13 @@
 @if (_loading)
 {
     <p class="status-message" role="status">Loading cart...</p>
+}
+else if (!_authenticated)
+{
+    <div class="empty-cart">
+        <p class="status-message">Log in to view and manage your cart.</p>
+        <a class="button-link" href="login">Login</a>
+    </div>
 }
 else if ((!string.IsNullOrWhiteSpace(_errorMessage) || !string.IsNullOrWhiteSpace(CartState.ErrorMessage)) && CartState.Items.Count == 0)
 {
@@ -82,16 +90,34 @@ else
 
 @code {
     private bool _loading = true;
+    private bool _authenticated;
     private string? _errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
         CartState.Changed += HandleCartChanged;
+        AuthenticationState.AuthenticationStateChanged += HandleAuthenticationChanged;
+        await LoadCartAsync();
+    }
+
+    private async Task LoadCartAsync()
+    {
+        _loading = true;
 
         try
         {
-            await CartState.RefreshAsync();
-            _errorMessage = CartState.ErrorMessage;
+            AuthenticationState state = await AuthenticationState.GetAuthenticationStateAsync();
+            _authenticated = state.User.Identity?.IsAuthenticated == true;
+            if (_authenticated)
+            {
+                await CartState.RefreshAsync();
+                _errorMessage = CartState.ErrorMessage;
+            }
+            else
+            {
+                CartState.Clear();
+                _errorMessage = null;
+            }
         }
         catch (Exception)
         {
@@ -114,8 +140,15 @@ else
         _ = InvokeAsync(StateHasChanged);
     }
 
+    private async void HandleAuthenticationChanged(Task<AuthenticationState> task)
+    {
+        await LoadCartAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
     public void Dispose()
     {
         CartState.Changed -= HandleCartChanged;
+        AuthenticationState.AuthenticationStateChanged -= HandleAuthenticationChanged;
     }
 }

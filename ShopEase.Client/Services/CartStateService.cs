@@ -27,6 +27,15 @@ public class CartStateService
 
     public string? Announcement { get; private set; }
 
+    public void Clear()
+    {
+        Items = [];
+        Total = 0;
+        ErrorMessage = null;
+        Announcement = null;
+        NotifyChanged();
+    }
+
     public async Task RefreshAsync()
     {
         await RunAsync(waitForGate: true, "The cart could not be loaded from the API.", async () =>

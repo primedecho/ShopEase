@@ -1,6 +1,6 @@
 # ShopEase
 
-ShopEase is a full-stack storefront application. Activity 1 adds catalogue products, cart business logic, MySQL persistence, and development-only cart APIs. Activity 2 adds the Blazor catalogue, product cards, shopping cart pages, and navigation. Activity 3 adds the storefront visual design, responsive layout, and accessibility improvements. Checkout and authentication will be added in later stages.
+ShopEase is a full-stack storefront application. Activity 1 adds catalogue products, cart business logic, and MySQL persistence. Activity 2 adds the Blazor catalogue, product cards, shopping cart pages, and navigation. Activity 3 adds the storefront visual design, responsive layout, and accessibility improvements. Activity 4 adds ASP.NET Core Identity, cookie authentication, per-user carts, and request validation.
 
 Public repository: [https://github.com/primedecho/ShopEase](https://github.com/primedecho/ShopEase)
 
@@ -54,7 +54,7 @@ Pomelo's MySQL provider currently stops at EF Core 9, and Oracle's `MySql.Entity
 | Standalone Blazor client | https://localhost:7202 | http://localhost:5202 |
 | MySQL | localhost:3306 | |
 
-Use the HTTPS profiles together. The standalone client calls `https://localhost:7201`.
+Use the hosted client at `https://localhost:7201` for login, registration, and cart operations. Cookie authentication is same-origin, so the standalone client on port 7202 cannot complete authenticated cart requests.
 
 - OpenAPI: [https://localhost:7201/openapi/v1.json](https://localhost:7201/openapi/v1.json)
 - Swagger UI: [https://localhost:7201/swagger](https://localhost:7201/swagger)
@@ -120,13 +120,13 @@ Start the standalone client in a second terminal:
 dotnet run --project ShopEase.Client --launch-profile https
 ```
 
-Start MySQL and configure database credentials before starting the API. On startup the API applies migrations and seeds the catalogue. Cart endpoints are available only in Development and use an isolated cart key.
+Start MySQL and configure database credentials before starting the API. On startup the API applies migrations and seeds the catalogue. Cart endpoints require a signed-in user.
 
 ## Same-origin hosting
 
 `ShopEase.Api` is prepared to serve the Blazor client from the same origin. After the API starts, open [https://localhost:7201](https://localhost:7201) to load the hosted client files. `/api`, `/openapi`, and `/swagger` stay on the API routes. Unknown client routes fall back to `index.html`.
 
-This layout is ready for later cookie-based authentication, when the browser should call the API from the same origin as the UI. During current local development, the standalone client can still run on port 7202.
+Open [https://localhost:7201](https://localhost:7201) to register, log in, and manage a cart. The standalone client remains useful for anonymous catalogue work, but authenticated requests need the hosted origin.
 
 ## Activity 1
 
@@ -148,13 +148,19 @@ Open the standalone client at [https://localhost:7202](https://localhost:7202) o
 
 Activity 3 adds the ShopEase visual identity, responsive catalogue and cart layouts, local product imagery, search and category filtering, and accessibility improvements. See [docs/activity-3.md](docs/activity-3.md).
 
+## Activity 4
+
+Activity 4 adds registration, login, logout, cookie authentication, antiforgery protection, per-user carts, and server-side validation. See [docs/activity-4.md](docs/activity-4.md).
+
+Open the hosted client at [https://localhost:7201](https://localhost:7201). Register with a unique email and a password that has at least 8 characters, including uppercase, lowercase, a number, and a symbol.
+
 ## Planned development activities
 
 1. Domain models, shared contracts, MySQL persistence, and cart APIs
 2. Blazor product components, catalogue, cart events, and navigation
 3. UI/UX design, responsive styling, and accessibility
-4. Authentication, authorization, and same-origin hosting
-5. Automated tests, verification, and submission
+4. Authentication, input validation, and application security
+5. State management, persistence, and performance optimization
 
 Details are in [docs/planned-activities.md](docs/planned-activities.md). Later stages will be committed and pushed separately.
 

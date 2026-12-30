@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShopEase.Api.Mapping;
 using ShopEase.Core.Models;
@@ -7,6 +8,7 @@ using ShopEase.Shared.Contracts;
 namespace ShopEase.Api.Controllers;
 
 [ApiController]
+[AllowAnonymous]
 [Route("api/products")]
 public class ProductsController : ControllerBase
 {

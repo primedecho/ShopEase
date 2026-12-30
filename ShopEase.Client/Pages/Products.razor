@@ -3,12 +3,14 @@
 @using ShopEase.Client.Services
 @inject ProductApiService ProductApi
 @inject CartStateService CartState
+@inject AuthenticationStateProvider AuthenticationState
+@inject NavigationManager Navigation
 @implements IDisposable
 
 <PageTitle>Products</PageTitle>
 
 <h1>Products</h1>
-<p class="lede">Browse the ShopEase catalogue, filter by category, and add items to your development cart.</p>
+<p class="lede">Browse the ShopEase catalogue, filter by category, and add items to your cart after you log in.</p>
 
 @if (_loading)
 {
@@ -84,9 +86,29 @@ else
     protected override async Task OnInitializedAsync()
     {
         CartState.Changed += HandleCartChanged;
+        AuthenticationState.AuthenticationStateChanged += HandleAuthenticationChanged;
         await LoadProductsAsync();
         await InvokeAsync(StateHasChanged);
-        await CartState.RefreshAsync();
+        await RefreshCartIfAuthenticatedAsync();
+    }
+
+    private async Task RefreshCartIfAuthenticatedAsync()
+    {
+        AuthenticationState state = await AuthenticationState.GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated == true)
+        {
+            await CartState.RefreshAsync();
+        }
+        else
+        {
+            CartState.Clear();
+        }
+    }
+
+    private async void HandleAuthenticationChanged(Task<AuthenticationState> task)
+    {
+        await RefreshCartIfAuthenticatedAsync();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task LoadProductsAsync()
@@ -131,6 +153,13 @@ else
 
     private async Task AddToCartAsync(Product product)
     {
+        AuthenticationState state = await AuthenticationState.GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated != true)
+        {
+            Navigation.NavigateTo("login");
+            return;
+        }
+
         await CartState.AddProductAsync(product);
     }
 
@@ -146,5 +175,6 @@ else
     public void Dispose()
     {
         CartState.Changed -= HandleCartChanged;
+        AuthenticationState.AuthenticationStateChanged -= HandleAuthenticationChanged;
     }
 }

@@ -11,8 +11,8 @@ ShopEase is being built in stages. Each later activity will be committed and pus
 3. **UI/UX design, responsive styling, and accessibility** — complete  
    Storefront visual identity, responsive catalogue and cart layouts, search and category filtering, and accessibility improvements. See [activity-3.md](activity-3.md).
 
-4. **Authentication, authorization, and same-origin hosting**  
-   Add account sign-in and protected operations, then serve the Blazor client from `ShopEase.Api` so the browser can use same-origin authentication.
+4. **Authentication, input validation, and application security** — complete  
+   ASP.NET Core Identity, cookie authentication, per-user cart authorization, request validation, and security tests. See [activity-4.md](activity-4.md).
 
-5. **Automated tests, verification, and submission**  
-   Expand the NUnit suite, verify the full local workflow, capture screenshots, and complete the `submission/` materials.
+5. **State management, persistence, and performance optimization**  
+   Cart state caching, demonstration checkout, and measured performance improvements.

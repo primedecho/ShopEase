@@ -144,8 +144,42 @@ a:hover {
     box-shadow: inset 0 -2px 0 #d7c4a3;
 }
 
-.nav-future {
-    opacity: 0.78;
+.nav-user {
+    color: #e7dfd3;
+}
+
+.nav-button {
+    border: 0;
+    background: transparent;
+    color: #e7dfd3;
+    font: inherit;
+    padding: 0.25rem 0;
+    cursor: pointer;
+}
+
+.nav-button:hover {
+    color: #fff;
+}
+
+.auth-form {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 28rem;
+    margin: var(--space-4) 0;
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--line);
+}
+
+.validation-message,
+.validation-errors,
+.auth-form .validation-summary-errors {
+    color: var(--danger);
+}
+
+.auth-form ul {
+    margin: 0;
+    padding-left: 1.2rem;
 }
 
 .cart-count {
@@ -236,7 +270,8 @@ a:hover {
 }
 
 .field input,
-.field select {
+.field select,
+.auth-form input {
     width: 100%;
     min-height: 2.6rem;
     padding: 0.45rem 0.65rem;

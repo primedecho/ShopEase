@@ -1,0 +1,68 @@
+@page "/login"
+@inject AuthApiService AuthApi
+@inject CookieAuthenticationStateProvider AuthState
+@inject CartStateService CartState
+@inject NavigationManager Navigation
+
+<PageTitle>Login</PageTitle>
+
+<h1>Login</h1>
+<p class="lede">Sign in to manage your ShopEase shopping cart.</p>
+
+<EditForm Model="_model" OnValidSubmit="LoginAsync" class="auth-form" FormName="login">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    @if (!string.IsNullOrWhiteSpace(_errorMessage))
+    {
+        <p class="status-message status-error" role="alert">@_errorMessage</p>
+    }
+
+    <div class="field">
+        <label for="login-email">Email</label>
+        <InputText id="login-email" @bind-Value="_model.Email" autocomplete="username" />
+        <ValidationMessage For="() => _model.Email" />
+    </div>
+    <div class="field">
+        <label for="login-password">Password</label>
+        <InputText id="login-password" type="password" @bind-Value="_model.Password" autocomplete="current-password" />
+        <ValidationMessage For="() => _model.Password" />
+    </div>
+    <button type="submit" class="btn-primary" disabled="@_busy">Login</button>
+</EditForm>
+
+<p>Need an account? <a href="register">Register</a></p>
+
+@code {
+    private readonly LoginRequest _model = new();
+    private bool _busy;
+    private string? _errorMessage;
+
+    private async Task LoginAsync()
+    {
+        _busy = true;
+        _errorMessage = null;
+
+        try
+        {
+            AuthResult result = await AuthApi.LoginAsync(_model);
+            if (!result.Succeeded)
+            {
+                _errorMessage = result.ErrorMessage;
+                return;
+            }
+
+            AuthState.NotifyUserChanged();
+            await CartState.RefreshAsync();
+            Navigation.NavigateTo("products");
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Login could not be completed. Try again.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

@@ -1,7 +1,8 @@
 using System.Net;
+using System.Security.Claims;
 using Bunit;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.JSInterop;
 using ShopEase.Client.Pages;
 using ShopEase.Client.Services;
 
@@ -10,16 +11,18 @@ namespace ShopEase.Tests;
 public class StorefrontPageComponentTests : BunitContext
 {
     private readonly SwitchableHandler _handler = new();
+    private readonly TestAuthenticationStateProvider _authenticationState = new();
 
     public StorefrontPageComponentTests()
     {
         var httpClient = new HttpClient(_handler) { BaseAddress = new Uri("https://localhost:7201/") };
         Services.AddSingleton(httpClient);
-        Services.AddSingleton<IJSRuntime>(new FakeJsRuntime());
-        Services.AddSingleton<CartKeyService>();
+        Services.AddSingleton<AuthenticationStateProvider>(_authenticationState);
+        Services.AddSingleton<AntiforgeryService>();
         Services.AddSingleton<ProductApiService>();
         Services.AddSingleton<CartApiService>();
         Services.AddSingleton<CartStateService>();
+        Services.AddAuthorization();
     }
 
     [Test]
@@ -121,8 +124,37 @@ public class StorefrontPageComponentTests : BunitContext
     }
 
     [Test]
+    public void ProductsPage_EncodesUntrustedSearchInput()
+    {
+        UseCatalogue(
+            """
+            [
+              {"productID":1,"name":"Laptop","price":999.99,"category":"Electronics"}
+            ]
+            """);
+
+        IRenderedComponent<Products> page = Render<Products>();
+        page.WaitForAssertion(() => Assert.That(page.FindAll(".product-card"), Has.Count.EqualTo(1)));
+
+        page.Find("#product-search").Input("<script>alert(1)</script>");
+        page.WaitForAssertion(() => Assert.That(page.Markup, Does.Contain("No products match your search.")));
+        Assert.That(page.FindAll("script"), Is.Empty);
+        Assert.That(page.FindAll(".product-card"), Is.Empty);
+    }
+
+    [Test]
+    public void CartPage_AsksAnonymousUsersToLogIn()
+    {
+        IRenderedComponent<Cart> page = Render<Cart>();
+
+        page.WaitForAssertion(() =>
+            Assert.That(page.Markup, Does.Contain("Log in to view and manage your cart.")));
+    }
+
+    [Test]
     public void CartPage_ShowsEmptyCartMessage()
     {
+        _authenticationState.SetAuthenticated("shopper@example.com");
         _handler.Responder = _ => Task.FromResult(
             StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"items":[],"total":0}"""));
 
@@ -135,9 +167,15 @@ public class StorefrontPageComponentTests : BunitContext
     [Test]
     public void CartPage_ShowsItemsQuantitiesAndTotalThenRemovesProduct()
     {
+        _authenticationState.SetAuthenticated("shopper@example.com");
         int remainingQuantity = 2;
         _handler.Responder = request =>
         {
+            if (request.RequestUri!.AbsolutePath == "/api/auth/antiforgery")
+            {
+                return Task.FromResult(StubHttpMessageHandler.Json(HttpStatusCode.OK, """{"token":"test-antiforgery-token"}"""));
+            }
+
             if (request.Method == HttpMethod.Delete)
             {
                 remainingQuantity = 1;
@@ -164,6 +202,7 @@ public class StorefrontPageComponentTests : BunitContext
     [Test]
     public void CartPage_ShowsApiErrorMessage()
     {
+        _authenticationState.SetAuthenticated("shopper@example.com");
         _handler.Responder = _ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError));
 
         IRenderedComponent<Cart> page = Render<Cart>();
@@ -185,35 +224,20 @@ public class StorefrontPageComponentTests : BunitContext
         };
     }
 
-    private sealed class FakeJsRuntime : IJSRuntime
+    private sealed class TestAuthenticationStateProvider : AuthenticationStateProvider
     {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
-        {
-            try
-            {
-                if (identifier == "shopEaseStorage.get")
-                {
-                    return ValueTask.FromResult((TValue)(object)"testdevcart01");
-                }
+        private ClaimsPrincipal _user = new(new ClaimsIdentity());
 
-                return ValueTask.FromResult(default(TValue)!);
-            }
-            catch (InvalidOperationException)
-            {
-                return ValueTask.FromResult(default(TValue)!);
-            }
+        public void SetAuthenticated(string email)
+        {
+            _user = new ClaimsPrincipal(new ClaimsIdentity(
+                [new Claim(ClaimTypes.Name, email), new Claim(ClaimTypes.Email, email)],
+                authenticationType: "Cookies"));
         }
 
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args)
+        public override Task<AuthenticationState> GetAuthenticationStateAsync()
         {
-            try
-            {
-                return InvokeAsync<TValue>(identifier, args);
-            }
-            catch (InvalidOperationException)
-            {
-                return ValueTask.FromResult(default(TValue)!);
-            }
+            return Task.FromResult(new AuthenticationState(_user));
         }
     }
 

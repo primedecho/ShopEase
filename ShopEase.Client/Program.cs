@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using ShopEase.Client;
@@ -13,7 +14,12 @@ Uri apiBaseAddress = string.IsNullOrWhiteSpace(configuredApiBaseUrl)
     : new Uri(configuredApiBaseUrl);
 
 builder.Services.AddScoped(_ => new HttpClient { BaseAddress = apiBaseAddress });
-builder.Services.AddScoped<CartKeyService>();
+builder.Services.AddAuthorizationCore();
+builder.Services.AddScoped<AntiforgeryService>();
+builder.Services.AddScoped<AuthApiService>();
+builder.Services.AddScoped<CookieAuthenticationStateProvider>();
+builder.Services.AddScoped<AuthenticationStateProvider>(provider =>
+    provider.GetRequiredService<CookieAuthenticationStateProvider>());
 builder.Services.AddScoped<ProductApiService>();
 builder.Services.AddScoped<CartApiService>();
 builder.Services.AddScoped<CartStateService>();

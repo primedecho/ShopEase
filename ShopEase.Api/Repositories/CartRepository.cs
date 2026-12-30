@@ -15,12 +15,12 @@ public class CartRepository : ICartRepository
         _context = context;
     }
 
-    public async Task<IReadOnlyList<CartLine>> GetItemsAsync(string cartKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<CartLine>> GetItemsAsync(string userId, CancellationToken cancellationToken = default)
     {
         List<CartItemEntity> items = await _context.CartItems
             .AsNoTracking()
             .Include(item => item.CatalogProduct)
-            .Where(item => item.CartKey == cartKey)
+            .Where(item => item.UserId == userId)
             .OrderBy(item => item.CartItemId)
             .ToListAsync(cancellationToken);
 
@@ -37,37 +37,37 @@ public class CartRepository : ICartRepository
         }).ToList();
     }
 
-    public async Task AddProductAsync(string cartKey, Product product, CancellationToken cancellationToken = default)
+    public async Task AddProductAsync(string userId, Product product, int quantity, CancellationToken cancellationToken = default)
     {
         CartItemEntity? existing = await _context.CartItems
             .FirstOrDefaultAsync(
-                item => item.CartKey == cartKey && item.ProductID == product.ProductID,
+                item => item.UserId == userId && item.ProductID == product.ProductID,
                 cancellationToken);
 
         if (existing is null)
         {
             _context.CartItems.Add(new CartItemEntity
             {
-                CartKey = cartKey,
+                UserId = userId,
                 ProductID = product.ProductID,
-                Quantity = 1,
+                Quantity = quantity,
                 UnitPrice = product.Price
             });
         }
         else
         {
-            existing.Quantity += 1;
+            existing.Quantity += quantity;
             existing.UnitPrice = product.Price;
         }
 
         await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<bool> RemoveProductAsync(string cartKey, int productId, CancellationToken cancellationToken = default)
+    public async Task<bool> RemoveProductAsync(string userId, int productId, CancellationToken cancellationToken = default)
     {
         CartItemEntity? existing = await _context.CartItems
             .FirstOrDefaultAsync(
-                item => item.CartKey == cartKey && item.ProductID == productId,
+                item => item.UserId == userId && item.ProductID == productId,
                 cancellationToken);
 
         if (existing is null)

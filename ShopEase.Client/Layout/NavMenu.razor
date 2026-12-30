@@ -1,5 +1,8 @@
 @using ShopEase.Client.Services
 @inject CartStateService CartState
+@inject AuthApiService AuthApi
+@inject CookieAuthenticationStateProvider AuthState
+@inject NavigationManager Navigation
 @implements IDisposable
 
 <header class="site-header">
@@ -14,8 +17,16 @@
                 <span class="cart-count" aria-hidden="true">@CartState.ItemCount</span>
             }
         </NavLink>
-        <span class="nav-future" title="Registration and login arrive in a later activity">Login</span>
-        <span class="nav-future" title="Registration and login arrive in a later activity">Register</span>
+        <AuthorizeView>
+            <Authorized>
+                <span class="nav-user">@context.User.Identity?.Name</span>
+                <button type="button" class="nav-button" @onclick="LogoutAsync">Logout</button>
+            </Authorized>
+            <NotAuthorized>
+                <NavLink href="login">Login</NavLink>
+                <NavLink href="register">Register</NavLink>
+            </NotAuthorized>
+        </AuthorizeView>
     </nav>
 </header>
 
@@ -27,14 +38,36 @@
     protected override async Task OnInitializedAsync()
     {
         CartState.Changed += HandleCartChanged;
-        try
+        AuthState.AuthenticationStateChanged += HandleAuthenticationChanged;
+        await RefreshCartIfAuthenticatedAsync();
+    }
+
+    private async Task RefreshCartIfAuthenticatedAsync()
+    {
+        AuthenticationState state = await AuthState.GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated == true)
         {
-            await CartState.RefreshAsync();
+            try
+            {
+                await CartState.RefreshAsync();
+            }
+            catch (Exception)
+            {
+                // Navigation still works if the cart API is unavailable.
+            }
         }
-        catch (Exception)
+        else
         {
-            // Navigation still works if the cart API is unavailable.
+            CartState.Clear();
         }
+    }
+
+    private async Task LogoutAsync()
+    {
+        await AuthApi.LogoutAsync();
+        AuthState.NotifyUserChanged();
+        CartState.Clear();
+        Navigation.NavigateTo("");
     }
 
     private void HandleCartChanged()
@@ -42,8 +75,15 @@
         _ = InvokeAsync(StateHasChanged);
     }
 
+    private async void HandleAuthenticationChanged(Task<AuthenticationState> task)
+    {
+        await RefreshCartIfAuthenticatedAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
     public void Dispose()
     {
         CartState.Changed -= HandleCartChanged;
+        AuthState.AuthenticationStateChanged -= HandleAuthenticationChanged;
     }
 }

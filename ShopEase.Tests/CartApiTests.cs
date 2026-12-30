@@ -15,8 +15,7 @@ public class CartApiTests
     public async Task OneTimeSetUp()
     {
         await TestDatabase.EnsureReadyAsync();
-        string connectionString = TestDatabase.GetConnectionString();
-        Environment.SetEnvironmentVariable("ConnectionStrings__ShopEase", connectionString);
+        Environment.SetEnvironmentVariable("ConnectionStrings__ShopEase", TestDatabase.GetConnectionString());
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
@@ -52,31 +51,33 @@ public class CartApiTests
     }
 
     [Test]
-    public async Task CartEndpoints_AddRemoveAndTotalUseIsolatedDevelopmentCart()
+    public async Task CartEndpoints_AddRemoveAndTotalUseAuthenticatedUserCart()
     {
-        string cartKey = $"api{Guid.NewGuid():N}"[..16];
-        using HttpRequestMessage firstAdd = CreateCartRequest(HttpMethod.Post, "/api/cart/items", cartKey, new AddCartItemRequest { ProductID = 1 });
-        using HttpRequestMessage secondAdd = CreateCartRequest(HttpMethod.Post, "/api/cart/items", cartKey, new AddCartItemRequest { ProductID = 2 });
+        using HttpClient client = _factory.CreateClient();
+        await AuthTestClient.RegisterAsync(client);
 
-        HttpResponseMessage firstResponse = await _client.SendAsync(firstAdd);
-        HttpResponseMessage secondResponse = await _client.SendAsync(secondAdd);
+        HttpResponseMessage firstResponse = await AuthTestClient.PostJsonAsync(
+            client,
+            "/api/cart/items",
+            new AddCartItemRequest { ProductID = 1 });
+        HttpResponseMessage secondResponse = await AuthTestClient.PostJsonAsync(
+            client,
+            "/api/cart/items",
+            new AddCartItemRequest { ProductID = 2 });
         Assert.That(firstResponse.StatusCode, Is.EqualTo(HttpStatusCode.Created));
         Assert.That(secondResponse.StatusCode, Is.EqualTo(HttpStatusCode.Created));
 
-        using HttpRequestMessage getCart = CreateCartRequest(HttpMethod.Get, "/api/cart", cartKey);
-        HttpResponseMessage cartResponse = await _client.SendAsync(getCart);
+        HttpResponseMessage cartResponse = await client.GetAsync("/api/cart");
         CartDto? cart = await cartResponse.Content.ReadFromJsonAsync<CartDto>();
         Assert.That(cartResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(cart, Is.Not.Null);
         Assert.That(cart!.Items, Has.Count.EqualTo(2));
         Assert.That(cart.Total, Is.EqualTo(1024.49m));
 
-        using HttpRequestMessage remove = CreateCartRequest(HttpMethod.Delete, "/api/cart/items/1", cartKey);
-        HttpResponseMessage removeResponse = await _client.SendAsync(remove);
+        HttpResponseMessage removeResponse = await AuthTestClient.DeleteAsync(client, "/api/cart/items/1");
         Assert.That(removeResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
-        using HttpRequestMessage totalRequest = CreateCartRequest(HttpMethod.Get, "/api/cart/total", cartKey);
-        HttpResponseMessage totalResponse = await _client.SendAsync(totalRequest);
+        HttpResponseMessage totalResponse = await client.GetAsync("/api/cart/total");
         CartTotalDto? total = await totalResponse.Content.ReadFromJsonAsync<CartTotalDto>();
         Assert.That(totalResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(total, Is.Not.Null);
@@ -86,26 +87,14 @@ public class CartApiTests
     [Test]
     public async Task AddItem_RejectsInvalidProductId()
     {
-        string cartKey = $"api{Guid.NewGuid():N}"[..16];
-        using HttpRequestMessage request = CreateCartRequest(
-            HttpMethod.Post,
+        using HttpClient client = _factory.CreateClient();
+        await AuthTestClient.RegisterAsync(client);
+
+        HttpResponseMessage response = await AuthTestClient.PostJsonAsync(
+            client,
             "/api/cart/items",
-            cartKey,
             new AddCartItemRequest { ProductID = 0 });
 
-        HttpResponseMessage response = await _client.SendAsync(request);
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-    }
-
-    private static HttpRequestMessage CreateCartRequest(HttpMethod method, string url, string cartKey, object? body = null)
-    {
-        HttpRequestMessage request = new(method, url);
-        request.Headers.Add("X-ShopEase-Cart-Key", cartKey);
-        if (body is not null)
-        {
-            request.Content = JsonContent.Create(body);
-        }
-
-        return request;
     }
 }

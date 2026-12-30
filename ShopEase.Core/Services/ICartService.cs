@@ -4,11 +4,11 @@ namespace ShopEase.Core.Services;
 
 public interface ICartService
 {
-    Task<IReadOnlyList<CartLine>> GetCartItemsAsync(string cartKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<CartLine>> GetCartItemsAsync(string userId, CancellationToken cancellationToken = default);
 
-    Task<CartOperationResult> AddProductAsync(string cartKey, int productId, CancellationToken cancellationToken = default);
+    Task<CartOperationResult> AddProductAsync(string userId, int productId, int quantity = 1, CancellationToken cancellationToken = default);
 
-    Task<CartOperationResult> RemoveProductAsync(string cartKey, int productId, CancellationToken cancellationToken = default);
+    Task<CartOperationResult> RemoveProductAsync(string userId, int productId, CancellationToken cancellationToken = default);
 
-    Task<decimal> CalculateTotalAsync(string cartKey, CancellationToken cancellationToken = default);
+    Task<decimal> CalculateTotalAsync(string userId, CancellationToken cancellationToken = default);
 }

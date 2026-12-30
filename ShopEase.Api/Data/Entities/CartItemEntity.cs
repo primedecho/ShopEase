@@ -5,16 +5,16 @@ using Microsoft.EntityFrameworkCore;
 namespace ShopEase.Api.Data.Entities;
 
 [Table("Products")]
-[Index(nameof(CartKey))]
-[Index(nameof(CartKey), nameof(ProductID), IsUnique = true)]
+[Index(nameof(UserId))]
+[Index(nameof(UserId), nameof(ProductID), IsUnique = true)]
 public class CartItemEntity
 {
     [Key]
     public int CartItemId { get; set; }
 
     [Required]
-    [MaxLength(64)]
-    public string CartKey { get; set; } = string.Empty;
+    [MaxLength(255)]
+    public string UserId { get; set; } = string.Empty;
 
     public int ProductID { get; set; }
 
