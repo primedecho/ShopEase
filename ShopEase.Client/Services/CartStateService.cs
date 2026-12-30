@@ -25,6 +25,8 @@ public class CartStateService
 
     public string? ErrorMessage { get; private set; }
 
+    public string? Announcement { get; private set; }
+
     public async Task RefreshAsync()
     {
         await RunAsync(waitForGate: true, "The cart could not be loaded from the API.", async () =>
@@ -38,14 +40,19 @@ public class CartStateService
         await RunAsync(waitForGate: false, "The cart could not be updated. Try again.", async () =>
         {
             Apply(await _cartApiService.AddProductAsync(product.ProductID));
+            Announcement = $"{product.Name} added to cart. Cart total ${Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}.";
         });
     }
 
     public async Task RemoveProductAsync(int productId)
     {
+        string itemName = Items.FirstOrDefault(item => item.ProductID == productId)?.Name ?? "Item";
         await RunAsync(waitForGate: false, "The cart could not be updated. Try again.", async () =>
         {
             Apply(await _cartApiService.RemoveProductAsync(productId));
+            Announcement = Items.Count == 0
+                ? $"{itemName} removed from cart. Your cart is empty."
+                : $"{itemName} removed from cart. Cart total ${Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}.";
         });
     }
 
@@ -71,6 +78,7 @@ public class CartStateService
         catch (Exception)
         {
             ErrorMessage = errorMessage;
+            Announcement = errorMessage;
         }
         finally
         {

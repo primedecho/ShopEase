@@ -8,8 +8,8 @@ ShopEase is being built in stages. Each later activity will be committed and pus
 2. **Blazor frontend components** — complete  
    Product cards, catalogue and cart pages, typed API services, navigation, and event-driven cart updates. See [activity-2.md](activity-2.md).
 
-3. **Blazor storefront and API integration**  
-   Continue the storefront flow, including remaining shopping and checkout screens that call the API.
+3. **UI/UX design, responsive styling, and accessibility** — complete  
+   Storefront visual identity, responsive catalogue and cart layouts, search and category filtering, and accessibility improvements. See [activity-3.md](activity-3.md).
 
 4. **Authentication, authorization, and same-origin hosting**  
    Add account sign-in and protected operations, then serve the Blazor client from `ShopEase.Api` so the browser can use same-origin authentication.

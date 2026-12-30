@@ -16,7 +16,7 @@ public class ProductCardComponentTests : BunitContext
             Name = "Laptop",
             Price = 999.99m,
             Category = "Electronics",
-            ImageUrl = "images/electronics.svg"
+            ImageUrl = "images/products/1.jpg"
         };
 
         IRenderedComponent<ProductCard> card = Render<ProductCard>(parameters => parameters
@@ -25,7 +25,8 @@ public class ProductCardComponentTests : BunitContext
         Assert.That(card.Find("h2").TextContent, Is.EqualTo("Laptop"));
         Assert.That(card.Markup, Does.Contain("$999.99"));
         Assert.That(card.Markup, Does.Contain("Electronics"));
-        Assert.That(card.Find("img").GetAttribute("src"), Is.EqualTo("images/electronics.svg"));
+        Assert.That(card.Find("img").GetAttribute("src"), Is.EqualTo("images/products/1.jpg"));
+        Assert.That(card.Find("img").GetAttribute("alt"), Is.EqualTo("Laptop"));
         Assert.That(card.Find("button").TextContent.Trim(), Is.EqualTo("Add to Cart"));
     }
 

@@ -1,20 +1,26 @@
 @using ShopEase.Client.Models
 
 <article class="product-card">
-    @if (!string.IsNullOrWhiteSpace(Product.ImageUrl))
-    {
-        <img class="product-card-image" src="@Product.ImageUrl" alt="@Product.Name" />
-    }
-    else
-    {
-        <div class="product-card-image product-card-image-fallback" aria-hidden="true">ShopEase</div>
-    }
+    <div class="product-card-media">
+        @if (!string.IsNullOrWhiteSpace(Product.ImageUrl))
+        {
+            <img class="product-card-image" src="@Product.ImageUrl" alt="@Product.Name" />
+        }
+        else
+        {
+            <div class="product-card-image-fallback" aria-hidden="true">ShopEase</div>
+        }
+    </div>
 
     <div class="product-card-body">
+        <p class="product-card-category">@Product.Category</p>
         <h2>@Product.Name</h2>
         <p class="product-card-price">$@Product.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
-        <p class="product-card-category">@Product.Category</p>
-        <button type="button" class="btn-primary" disabled="@Disabled" @onclick="AddToCartAsync">
+        <button type="button"
+                class="btn-primary"
+                disabled="@Disabled"
+                aria-label="@($"Add {Product.Name} to cart")"
+                @onclick="AddToCartAsync">
             Add to Cart
         </button>
     </div>

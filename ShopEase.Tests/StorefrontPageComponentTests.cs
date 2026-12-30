@@ -97,6 +97,30 @@ public class StorefrontPageComponentTests : BunitContext
     }
 
     [Test]
+    public void ProductsPage_FiltersBySearchAndShowsEmptyResults()
+    {
+        UseCatalogue(
+            """
+            [
+              {"productID":1,"name":"Laptop","price":999.99,"category":"Electronics"},
+              {"productID":5,"name":"The Pragmatic Programmer","price":42.00,"category":"Books"}
+            ]
+            """);
+
+        IRenderedComponent<Products> page = Render<Products>();
+        page.WaitForAssertion(() => Assert.That(page.FindAll(".product-card"), Has.Count.EqualTo(2)));
+
+        page.Find("#product-search").Input("laptop");
+        page.WaitForAssertion(() => Assert.That(page.FindAll(".product-card"), Has.Count.EqualTo(1)));
+        Assert.That(page.Markup, Does.Contain("Laptop"));
+        Assert.That(page.Markup, Does.Not.Contain("The Pragmatic Programmer"));
+
+        page.Find("#product-search").Input("zzzz");
+        page.WaitForAssertion(() => Assert.That(page.Markup, Does.Contain("No products match your search.")));
+        Assert.That(page.FindAll(".product-card"), Is.Empty);
+    }
+
+    [Test]
     public void CartPage_ShowsEmptyCartMessage()
     {
         _handler.Responder = _ => Task.FromResult(
@@ -128,12 +152,13 @@ public class StorefrontPageComponentTests : BunitContext
 
         IRenderedComponent<Cart> page = Render<Cart>();
         page.WaitForAssertion(() => Assert.That(page.Markup, Does.Contain("Quantity: 2")));
-        Assert.That(page.Markup, Does.Contain("Total: $49.00"));
+        Assert.That(page.Markup, Does.Contain("Total price"));
+        Assert.That(page.Markup, Does.Contain("$49.00"));
 
         page.Find("button").Click();
 
         page.WaitForAssertion(() => Assert.That(page.Markup, Does.Contain("Quantity: 1")));
-        Assert.That(page.Markup, Does.Contain("Total: $24.50"));
+        Assert.That(page.Markup, Does.Contain("$24.50"));
     }
 
     [Test]

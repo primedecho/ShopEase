@@ -18,7 +18,10 @@ else if ((!string.IsNullOrWhiteSpace(_errorMessage) || !string.IsNullOrWhiteSpac
 }
 else if (CartState.Items.Count == 0)
 {
-    <p class="status-message">Your cart is empty. Add products from the catalogue to get started.</p>
+    <div class="empty-cart">
+        <p class="status-message">Your cart is empty. Add products from the catalogue to get started.</p>
+        <a class="button-link" href="products">Browse products</a>
+    </div>
 }
 else
 {
@@ -27,25 +30,54 @@ else
         <p class="status-message status-error" role="alert">@CartState.ErrorMessage</p>
     }
 
-    <ul class="cart-list">
-        @foreach (CartItemDto item in CartState.Items)
-        {
-            <li class="cart-item">
-                <div>
-                    <h2>@item.Name</h2>
-                    <p>@item.Category</p>
-                    <p>Price: $@item.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
-                    <p>Quantity: @item.Quantity</p>
-                    <p>Line total: $@item.LineTotal.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
-                </div>
-                <button type="button" class="btn-secondary" disabled="@CartState.IsBusy" @onclick="() => RemoveAsync(item.ProductID)">
-                    Remove
-                </button>
-            </li>
-        }
-    </ul>
+    <div class="cart-layout">
+        <section aria-labelledby="cart-items-heading">
+            <h2 id="cart-items-heading" class="visually-hidden">Cart items</h2>
+            <ul class="cart-list">
+                @foreach (CartItemDto item in CartState.Items)
+                {
+                    <li class="cart-item">
+                        <div class="cart-item-media">
+                            <img src="@ProductImages.ForProduct(item.ProductID)" alt="@item.Name" />
+                        </div>
+                        <div class="cart-item-details">
+                            <h3>@item.Name</h3>
+                            <p>@item.Category</p>
+                            <p>Price: $@item.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
+                            <p>Quantity: @item.Quantity</p>
+                            <p>Line total: $@item.LineTotal.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
+                        </div>
+                        <div class="cart-item-actions">
+                            <button type="button"
+                                    class="btn-secondary"
+                                    disabled="@CartState.IsBusy"
+                                    aria-label="@($"Remove {item.Name} from cart")"
+                                    @onclick="() => RemoveAsync(item.ProductID)">
+                                Remove
+                            </button>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
 
-    <p class="cart-total">Total: $@CartState.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
+        <aside class="order-summary" aria-labelledby="order-summary-heading">
+            <h2 id="order-summary-heading">Order summary</h2>
+            <p class="summary-row">
+                <span>Items</span>
+                <span>@CartState.ItemCount</span>
+            </p>
+            <p class="summary-row">
+                <span>Subtotal</span>
+                <span>$@CartState.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</span>
+            </p>
+            <p class="cart-total">
+                <span>Total price</span>
+                <span>$@CartState.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</span>
+            </p>
+            <p><a href="products">Continue shopping</a></p>
+        </aside>
+    </div>
 }
 
 @code {

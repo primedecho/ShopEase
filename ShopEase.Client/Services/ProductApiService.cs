@@ -40,7 +40,7 @@ public class ProductApiService
             Name = dto.Name,
             Price = dto.Price,
             Category = dto.Category,
-            ImageUrl = $"images/{dto.Category.ToLowerInvariant().Replace(' ', '-')}.svg"
+            ImageUrl = ProductImages.ForProduct(dto.ProductID)
         };
     }
 }

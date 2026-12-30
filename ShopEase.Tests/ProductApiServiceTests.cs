@@ -24,7 +24,7 @@ public class ProductApiServiceTests
         Assert.That(products, Has.Count.EqualTo(2));
         Assert.That(products[0].Name, Is.EqualTo("Laptop"));
         Assert.That(products[0].Price, Is.EqualTo(999.99m));
-        Assert.That(products[0].ImageUrl, Is.EqualTo("images/electronics.svg"));
+        Assert.That(products[0].ImageUrl, Is.EqualTo("images/products/1.jpg"));
         Assert.That(handler.Requests[0].RequestUri!.AbsolutePath, Is.EqualTo("/api/products"));
     }
 

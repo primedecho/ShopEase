@@ -1,8 +1,33 @@
 ﻿@inherits LayoutComponentBase
+@using ShopEase.Client.Services
+@inject CartStateService CartState
+@implements IDisposable
 
 <div class="app-shell">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <NavMenu />
-    <main class="page">
+    <main id="main-content" class="page" tabindex="-1">
         @Body
     </main>
+    <footer class="site-footer">
+        <p>ShopEase keeps catalogue prices and cart totals on the server.</p>
+    </footer>
+    <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">@CartState.Announcement</div>
 </div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        CartState.Changed += HandleCartChanged;
+    }
+
+    private void HandleCartChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        CartState.Changed -= HandleCartChanged;
+    }
+}

@@ -1,6 +1,6 @@
 # ShopEase
 
-ShopEase is a full-stack storefront application. Activity 1 adds catalogue products, cart business logic, MySQL persistence, and development-only cart APIs. Activity 2 adds the Blazor catalogue, product cards, shopping cart pages, and navigation. Checkout and authentication will be added in later stages.
+ShopEase is a full-stack storefront application. Activity 1 adds catalogue products, cart business logic, MySQL persistence, and development-only cart APIs. Activity 2 adds the Blazor catalogue, product cards, shopping cart pages, and navigation. Activity 3 adds the storefront visual design, responsive layout, and accessibility improvements. Checkout and authentication will be added in later stages.
 
 Public repository: [https://github.com/primedecho/ShopEase](https://github.com/primedecho/ShopEase)
 
@@ -144,11 +144,15 @@ Activity 2 adds the Blazor storefront: `ProductCard`, the product catalogue, the
 
 Open the standalone client at [https://localhost:7202](https://localhost:7202) or the hosted client at [https://localhost:7201](https://localhost:7201). Start the API first so the catalogue and cart can load.
 
+## Activity 3
+
+Activity 3 adds the ShopEase visual identity, responsive catalogue and cart layouts, local product imagery, search and category filtering, and accessibility improvements. See [docs/activity-3.md](docs/activity-3.md).
+
 ## Planned development activities
 
 1. Domain models, shared contracts, MySQL persistence, and cart APIs
 2. Blazor product components, catalogue, cart events, and navigation
-3. Blazor storefront and API integration
+3. UI/UX design, responsive styling, and accessibility
 4. Authentication, authorization, and same-origin hosting
 5. Automated tests, verification, and submission
 
